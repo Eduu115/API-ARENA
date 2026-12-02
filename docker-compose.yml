@@ -263,16 +263,28 @@ services:
       - apiarena-network
     restart: unless-stopped
 
-  # Dedicated dockerd for candidate build/run (D2). Plain TCP 2375 only on the
-  # compose network — not published to the host. Prefer TLS in a later iteration.
+  # Dedicated dockerd for candidate build/run (D2). Its API listens only on a
+  # unix socket shared with sandbox-service (no TCP listener), and candidates
+  # and BuildKit cannot open connections to private ranges (this network, the
+  # LAN, Tailscale). See docker/sandbox-dind/entrypoint.sh.
   sandbox-dind:
-    image: docker:27-dind
+    image: docker:29.9.2-dind
     container_name: apiarena-sandbox-dind
     privileged: true
+    entrypoint: ["/sandbox-dind-entrypoint.sh"]
     mem_limit: 3g
     memswap_limit: 3g
+    pids_limit: 4096
+    cpus: 4
+    # dockerd stops its own containers (BuildKit, candidates) before exiting.
+    stop_grace_period: 30s
     environment:
       DOCKER_TLS_CERTDIR: ""
+      DOCKER_HOST: unix:///var/run/dind/docker.sock
+      TINI_SUBREAPER: "1"
+    volumes:
+      - ./docker/sandbox-dind/entrypoint.sh:/sandbox-dind-entrypoint.sh:ro
+      - sandbox_dind_socket:/var/run/dind
     networks:
       - apiarena-network
     healthcheck:
@@ -307,7 +319,7 @@ services:
       SANDBOX_DIND_PIDS_LIMIT: "256"
       SANDBOX_DIND_USE_INIT: ${SANDBOX_DIND_USE_INIT:-true}
       SANDBOX_DIND_NOFILE_ULIMIT: ${SANDBOX_DIND_NOFILE_ULIMIT:-8192:8192}
-      DOCKER_HOST: ${SANDBOX_DOCKER_HOST:-tcp://sandbox-dind:2375}
+      DOCKER_HOST: ${SANDBOX_DOCKER_HOST:-unix:///var/run/dind/docker.sock}
       SANDBOX_INTERNAL_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       JWT_SECRET: ${JWT_SECRET}
       MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus
@@ -315,6 +327,7 @@ services:
       - "${MICROSERVICE_BIND_IP:-127.0.0.1}:${SANDBOX_HOST_PORT:-8084}:8084"
     volumes:
       - submission_uploads:/app/uploads
+      - sandbox_dind_socket:/var/run/dind
     networks:
       - apiarena-network
     restart: unless-stopped
@@ -609,3 +622,5 @@ volumes:
   kafka_data:
   zookeeper_data:
   zookeeper_log:
+  # Docker API socket of sandbox-dind, shared only with sandbox-service.
+  sandbox_dind_socket:
