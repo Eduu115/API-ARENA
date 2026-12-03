@@ -51,7 +51,7 @@ Resumen operativo detallado en:
 
 - PostgreSQL 16
 - Redis 7
-- Kafka + Zookeeper
+- Kafka (KRaft, sin ZooKeeper)
 - MongoDB (disponible, integración limitada)
 - InfluxDB (disponible, integración opcional)
 - Prometheus + Grafana
@@ -198,7 +198,7 @@ docker compose down -v
 Puedes trabajar levantando solo dependencias:
 
 ```bash
-docker compose up -d postgres redis kafka zookeeper
+docker compose up -d postgres redis kafka
 ```
 
 Y correr servicios desde IDE/terminal con `mvn spring-boot:run`.
