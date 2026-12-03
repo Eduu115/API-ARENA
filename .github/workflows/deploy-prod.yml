@@ -41,10 +41,23 @@ jobs:
           set -euo pipefail
           ./deploy/backup-db.sh
 
-      - name: Pull, build and start
+      # deploy/deploy.sh used to live only on the server, outside git. The first
+      # pull that brings the tracked copy would refuse to overwrite it, so the old
+      # one is kept next to it under another name.
+      - name: Pull
         run: |
           set -euo pipefail
-          ./deploy/deploy.sh
+          if [ -e deploy/deploy.sh ] && ! git ls-files --error-unmatch deploy/deploy.sh >/dev/null 2>&1; then
+            mv -n deploy/deploy.sh "deploy/deploy.sh.pre-track-$(date -u +%Y%m%dT%H%M%SZ)"
+          fi
+          git pull --ff-only
+
+      # deploy.sh runs deploy/check-networks.sh before build and up: a network
+      # that would have to be recreated stops the deploy with nothing touched.
+      - name: Check networks, build and start
+        run: |
+          set -euo pipefail
+          ./deploy/deploy.sh --no-pull
 
       - name: Wait for gateway health
         run: |
