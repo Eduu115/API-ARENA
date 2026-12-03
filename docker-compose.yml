@@ -559,12 +559,19 @@ services:
     memswap_limit: 64m
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
+    # With ALERTMANAGER_NTFY_TOKEN set, alerts go to ntfy (alertmanager.ntfy.yml).
+    # Empty, the default config has no receiver: off, and visibly so. The line
+    # must exist in .env (even empty): Compose refuses a secret whose variable
+    # is not defined at all.
     volumes:
-      - ./docker/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./docker/alertmanager/alertmanager${ALERTMANAGER_NTFY_TOKEN:+.ntfy}.yml:/etc/alertmanager/alertmanager.yml:ro
+    secrets:
+      - ntfy_token
     ports:
       - "${BIND_IP:-0.0.0.0}:${ALERTMANAGER_HOST_PORT:-9093}:9093"
     networks:
       - apiarena-network
+      - apiarena-alerts
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9093/-/healthy"]
@@ -651,6 +658,20 @@ networks:
     driver: bridge
     ipam:
       config: [{subnet: 10.99.0.0/24}]
+  # Alertmanager -> the ntfy server of puente. Internal (no egress) and fixed
+  # name, because puente joins it as an external network. Only those two.
+  apiarena-alerts:
+    name: apiarena-alerts
+    driver: bridge
+    internal: true
+    ipam:
+      config: [{subnet: 10.87.0.0/24}]
+
+# Alertmanager's ntfy token, from .env. A secret and not an environment variable
+# so that it does not show up in `docker inspect`.
+secrets:
+  ntfy_token:
+    environment: ALERTMANAGER_NTFY_TOKEN
 
 volumes:
   postgres_data:
