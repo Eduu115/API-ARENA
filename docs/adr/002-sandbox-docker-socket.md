@@ -16,7 +16,7 @@ volumes:
 
 That is effectively **root on the host**: any process that can talk to the socket can create privileged containers, mount the host filesystem, join host networks, and pivot into every other stack on the machine—not only API Arena.
 
-Candidate **`docker run`** is already hardened (`--memory`, `--cpus`, `--pids-limit`, `--cap-drop=ALL`, `--read-only`, internal `apiarena-candidate` network). **Do not weaken that.** The residual risk is compromise of **sandbox-service itself** (zip slip on unpack, unsafe deserialization, vulnerable dependency, RCE in the JVM, stolen internal token, etc.).
+Candidate **`docker run`** is already hardened (`--memory`, `--cpus`, `--pids-limit`, `--cap-drop=ALL`, `--read-only`, internal network). **Do not weaken that.** The residual risk is compromise of **sandbox-service itself** (zip slip on unpack, unsafe deserialization, vulnerable dependency, RCE in the JVM, stolen internal token, etc.).
 
 Related deferral: `docs/security-followups.md` item **#3b** (stop mounting the host Docker socket). This ADR expands options, cost, and risk for maintainer decision. **No runtime code in this change set.**
 
@@ -83,4 +83,4 @@ Move build/run of submissions to a separate VM (or cloud instance). Host sandbox
 - Encargo host resources § D2 (2026-10).
 - `docs/security-followups.md` (#3b).
 - `docs/P1-HARDENING-IMPLEMENTATION.md` (DinD per submission).
-- Candidate network: Compose `apiarena-candidate` (`internal: true`).
+- Candidate network: originally the host Compose network `apiarena-candidate` (`internal: true`). Since D2 candidates run inside `sandbox-dind` on its internal bridge `apiarena-candidates-internal` (created by sandbox-service), and the host network was removed. A D2 rollback restores the pre-D2 compose, which declares and creates it again.

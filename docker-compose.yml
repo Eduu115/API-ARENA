@@ -641,20 +641,16 @@ services:
 
 # Fixed 10.x subnets (homelab rule): the default pools are exhausted, and a network
 # that once picked 192.168.0.0/20 took every site down. nginx-proxy joins
-# apiarena-network by name. The sandbox-dind egress fence already drops 10.0.0.0/8,
-# so candidates still cannot reach these. Changing the subnet of an existing network
-# needs nginx-proxy disconnected and `docker compose down` first (see the PR).
+# apiarena-network by name. Candidates run inside sandbox-dind on its own internal
+# bridge (apiarena-candidates-internal, created by sandbox-service), and the DinD
+# egress fence drops 10.0.0.0/8, so they cannot reach this network. Changing the
+# subnet of an existing network needs nginx-proxy disconnected and
+# `docker compose down` first (see the PR).
 networks:
   apiarena-network:
     driver: bridge
     ipam:
       config: [{subnet: 10.99.0.0/24}]
-  # Retained for rollback / stale container cleanup; candidates no longer use the host bridge (D2).
-  apiarena-candidate:
-    driver: bridge
-    internal: true
-    ipam:
-      config: [{subnet: 10.89.0.0/24}]
 
 volumes:
   postgres_data:
