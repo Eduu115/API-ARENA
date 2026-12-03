@@ -541,7 +541,7 @@ services:
     restart: unless-stopped
 
   prometheus:
-    image: prom/prometheus:v2.54.1
+    image: prom/prometheus:v3.16.0
     container_name: apiarena-prometheus
     mem_limit: 384m
     memswap_limit: 384m
@@ -567,7 +567,7 @@ services:
       start_period: 30s
 
   alertmanager:
-    image: prom/alertmanager:v0.27.0
+    image: prom/alertmanager:v0.35.1
     container_name: apiarena-alertmanager
     mem_limit: 64m
     memswap_limit: 64m
@@ -588,7 +588,7 @@ services:
       start_period: 15s
 
   grafana:
-    image: grafana/grafana:11.2.0
+    image: grafana/grafana:12.4.16
     container_name: apiarena-grafana
     mem_limit: 256m
     memswap_limit: 256m
@@ -600,6 +600,14 @@ services:
       INFLUX_TOKEN: ${INFLUX_TOKEN}
       INFLUX_ORG: ${INFLUX_ORG}
       INFLUX_BUCKET: ${INFLUX_BUCKET}
+      # Only Prometheus and InfluxDB are used. Grafana 12+ starts one backend process
+      # per bundled datasource (~25 MB each) and downloads preinstalled apps at boot:
+      # skip both so it stays well inside mem_limit.
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_PLUGINS_DISABLE_PLUGINS: cloudwatch,grafana-postgresql-datasource,grafana-pyroscope-datasource,tempo,elasticsearch,jaeger,loki,mssql,mysql,opentsdb,stackdriver,zipkin,grafana-azure-monitor-datasource,graphite,parca
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
     volumes:
       - grafana_data:/var/lib/grafana
       - ./docker/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
