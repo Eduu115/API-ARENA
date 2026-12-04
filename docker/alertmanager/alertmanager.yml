@@ -1,4 +1,6 @@
-# Minimal Alertmanager config — extend with receivers (Slack, email, webhook).
+# Default (development): no receiver on purpose. Alerts only show up in the
+# Alertmanager UI. Production sets ALERTMANAGER_NTFY_TOKEN, and docker-compose.yml
+# then mounts alertmanager.ntfy.yml instead of this file.
 global:
   resolve_timeout: 5m
 

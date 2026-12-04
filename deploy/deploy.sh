@@ -39,6 +39,17 @@ if [[ ! -f .env ]]; then
     exit 1
 fi
 
+# Sin la linea, compose no crea Alertmanager (su secret no tiene variable). Con
+# un valor que no es un token, las alertas saldrian hacia ntfy y moririan con 401.
+if ! grep -q '^ALERTMANAGER_NTFY_TOKEN=' .env; then
+    echo "ERROR: falta ALERTMANAGER_NTFY_TOKEN en .env (vacia = alertas apagadas; ver .env.example)." >&2
+    exit 1
+fi
+if grep -q '^ALERTMANAGER_NTFY_TOKEN=.' .env && ! grep -qE '^ALERTMANAGER_NTFY_TOKEN=tk_[a-z0-9]{29}$' .env; then
+    echo "ERROR: ALERTMANAGER_NTFY_TOKEN no tiene forma de token de ntfy (tk_ + 29)." >&2
+    exit 1
+fi
+
 if (( DO_PULL )); then
     echo ">> git pull..."
     git pull --ff-only

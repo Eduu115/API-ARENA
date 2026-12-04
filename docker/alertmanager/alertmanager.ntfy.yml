@@ -1,0 +1,34 @@
+# Production: alerts go to the ntfy server of puente (Edu's assistant), topic
+# "apiarena", formatted by ntfy's built-in Alertmanager template.
+#
+# docker-compose.yml picks this file automatically when ALERTMANAGER_NTFY_TOKEN
+# is set, and mounts that token at /run/secrets/ntfy_token. The ntfy user behind
+# it can only publish to this topic. ntfy is reached over the internal
+# apiarena-alerts network, which only Alertmanager and ntfy join.
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: ntfy
+  group_by: [alertname, job]
+  group_wait: 30s
+  group_interval: 5m
+  # Notify when an alert starts and when it resolves, not again every few hours
+  # while it keeps firing: a channel that nags gets muted, and then it is worse
+  # than no channel. The rules already have their own `for:` delay.
+  repeat_interval: 168h
+
+# One receiver, normal priority for everything. ntfy's built-in template ignores
+# a priority given in the URL or in a header (tested with ntfy 2.28), so a
+# separate high-priority route for severity=critical would look configured and
+# do nothing. It would need a custom template on the ntfy side.
+receivers:
+  - name: ntfy
+    webhook_configs:
+      - url: http://puente-ntfy:8080/apiarena?template=alertmanager
+        send_resolved: true
+        http_config:
+          authorization:
+            credentials_file: /run/secrets/ntfy_token
+
+inhibit_rules: []
