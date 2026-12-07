@@ -17,11 +17,12 @@ final class RateLimitSupport {
     private RateLimitSupport() {
     }
 
+    /**
+     * Client address for rate limiting. The proxy in front of every service (NPM for the
+     * subdomains, the frontend nginx for /api) overwrites X-Real-IP with the address it saw.
+     * X-Forwarded-For is not used: its first entry is whatever the client sent.
+     */
     static String clientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
         String realIp = request.getHeader("X-Real-IP");
         if (realIp != null && !realIp.isBlank()) {
             return realIp.trim();

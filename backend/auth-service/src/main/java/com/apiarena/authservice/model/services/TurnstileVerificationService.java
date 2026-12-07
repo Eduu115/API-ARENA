@@ -65,17 +65,16 @@ public class TurnstileVerificationService {
         }
     }
 
+    /**
+     * Address passed to siteverify as remoteip. There is no Cloudflare proxy in front, so
+     * CF-Connecting-IP and the first X-Forwarded-For entry come from the client; X-Real-IP is
+     * overwritten by NPM or the frontend nginx.
+     */
     public static String resolveClientIp(jakarta.servlet.http.HttpServletRequest request) {
-        String ip = request.getHeader("CF-Connecting-IP");
-        if (ip == null || ip.isBlank()) {
-            ip = request.getHeader("X-Forwarded-For");
-            if (ip != null && ip.contains(",")) {
-                ip = ip.split(",")[0].trim();
-            }
-        }
+        String ip = request.getHeader("X-Real-IP");
         if (ip == null || ip.isBlank()) {
             ip = request.getRemoteAddr();
         }
-        return ip;
+        return ip == null ? null : ip.trim();
     }
 }
