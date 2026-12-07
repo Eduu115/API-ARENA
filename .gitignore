@@ -84,3 +84,5 @@ docs/INFORME-FORMAL-API-ARENA.md
 
 # Local Cursor rules (personal backlog / reminders)
 .cursor/rules/api-arena-i18n-reminder.mdc
+# k6 load test output (loadtest/run.sh)
+loadtest/results/
