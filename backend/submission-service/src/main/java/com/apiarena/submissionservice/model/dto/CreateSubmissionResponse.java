@@ -11,5 +11,4 @@ public class CreateSubmissionResponse {
 
     private Long submissionId;
     private String status;
-    private String wsTopic;
 }

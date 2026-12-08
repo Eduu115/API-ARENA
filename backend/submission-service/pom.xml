@@ -12,7 +12,7 @@
 	<artifactId>submission-service</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>submission-service</name>
-	<description>Submission management service for APIArena - upload ZIP, Kafka orchestration, WebSocket live status, Redis cache</description>
+	<description>Submission management service for APIArena - upload ZIP, Kafka orchestration, Redis cache</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -56,11 +56,6 @@
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
 
-		<!-- WebSocket STOMP (streaming logs, status updates) -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-websocket</artifactId>
-		</dependency>
 
 
 

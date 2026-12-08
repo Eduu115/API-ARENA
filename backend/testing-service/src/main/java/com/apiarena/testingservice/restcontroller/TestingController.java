@@ -1,24 +1,17 @@
 package com.apiarena.testingservice.restcontroller;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.apiarena.testingservice.model.dto.DesignAnalysisRequest;
 import com.apiarena.testingservice.model.dto.RunTestsRequest;
-import com.apiarena.testingservice.model.dto.TestResultDTO;
 import com.apiarena.testingservice.model.dto.TestSuiteResultDTO;
-import com.apiarena.testingservice.model.entities.TestResult;
 import com.apiarena.testingservice.model.services.TestingService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -87,19 +80,5 @@ public class TestingController {
                 token.trim().getBytes(java.nio.charset.StandardCharsets.UTF_8))) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid internal token");
         }
-    }
-
-    @GetMapping("/api/testing/results/{submissionId}")
-    @Operation(summary = "Get test results", description = "Get all test results for a submission")
-    public ResponseEntity<List<TestResultDTO>> getResults(@PathVariable Long submissionId) {
-        return ResponseEntity.ok(testingService.getResultsBySubmission(submissionId));
-    }
-
-    @GetMapping("/api/testing/results/{submissionId}/type")
-    @Operation(summary = "Get test results by type", description = "Get test results filtered by type (FUNCTIONAL, PERFORMANCE, DESIGN)")
-    public ResponseEntity<List<TestResultDTO>> getResultsByType(
-            @PathVariable Long submissionId,
-            @RequestParam TestResult.TestType type) {
-        return ResponseEntity.ok(testingService.getResultsByType(submissionId, type));
     }
 }

@@ -43,7 +43,6 @@ public class SubmissionDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private LocalDateTime completedAt;
-    private String wsTopic;
 
     private List<Map<String, Object>> teacherPenalties;
     private Boolean teacherManualGrading;
@@ -57,7 +56,7 @@ public class SubmissionDTO {
     private Map<String, Object> teacherStructuredFeedback;
     private List<Map<String, Object>> teacherScoreBonuses;
 
-    public static SubmissionDTO fromEntity(Submission entity, String wsTopic) {
+    public static SubmissionDTO fromEntity(Submission entity) {
         return SubmissionDTO.builder()
                 .id(entity.getId())
                 .challengeId(entity.getChallengeId())
@@ -85,7 +84,6 @@ public class SubmissionDTO {
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .completedAt(entity.getCompletedAt())
-                .wsTopic(wsTopic)
                 .teacherPenalties(entity.getTeacherPenalties() != null
                         ? entity.getTeacherPenalties() : Collections.emptyList())
                 .teacherManualGrading(entity.getTeacherManualGrading())

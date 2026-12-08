@@ -50,7 +50,6 @@ import com.apiarena.submissionservice.model.dto.LogsResponse;
 import com.apiarena.submissionservice.model.dto.ReplayEventDTO;
 import com.apiarena.submissionservice.model.dto.ReplayTimelineResponse;
 import com.apiarena.submissionservice.model.dto.SubmissionDTO;
-import com.apiarena.submissionservice.model.dto.SubmissionStatusCacheDTO;
 import com.apiarena.submissionservice.model.dto.TeacherManualScoresRequest;
 import com.apiarena.submissionservice.model.dto.TeacherBonusLineRequest;
 import com.apiarena.submissionservice.model.dto.TeacherPenaltyApplyRequest;
@@ -97,9 +96,6 @@ public class SubmissionService implements ISubmissionService {
 
     @Autowired
     private SubmissionStatusCacheService statusCacheService;
-
-    @Autowired
-    private SubmissionWebSocketService webSocketService;
 
     @Autowired
     private RestTemplate restTemplate;
@@ -313,11 +309,6 @@ public class SubmissionService implements ISubmissionService {
 
         statusCacheService.cacheStatus(saved);
 
-        SubmissionStatusCacheDTO cacheDto = SubmissionStatusCacheDTO.fromEntity(saved);
-        webSocketService.sendStatusUpdate(saved.getId(), cacheDto);
-
-        String wsTopic = webSocketService.getWsTopicForSubmission(saved.getId());
-
         final Long subId = saved.getId();
         // Defer pipeline until after commit: otherwise findById in the new thread may not see the row yet.
         Runnable startPipeline = () -> new Thread(() -> runSubmissionPipeline(subId)).start();
@@ -332,7 +323,7 @@ public class SubmissionService implements ISubmissionService {
             startPipeline.run();
         }
 
-        return new CreateSubmissionResponse(saved.getId(), saved.getStatus().name(), wsTopic);
+        return new CreateSubmissionResponse(saved.getId(), saved.getStatus().name());
     }
 
     @SuppressWarnings("unchecked")
@@ -1394,7 +1385,6 @@ public class SubmissionService implements ISubmissionService {
         submissionRepository.save(submission);
 
         statusCacheService.cacheStatus(submission);
-        webSocketService.sendStatusUpdate(submissionId, SubmissionStatusCacheDTO.fromEntity(submission));
     }
 
     @Override
@@ -1405,8 +1395,6 @@ public class SubmissionService implements ISubmissionService {
         String existing = submission.getBuildLogs() != null ? submission.getBuildLogs() : "";
         submission.setBuildLogs(existing + logs);
         submissionRepository.save(submission);
-
-        webSocketService.sendLogAppend(submissionId, "build", logs, "info");
     }
 
     @Override
@@ -1417,8 +1405,6 @@ public class SubmissionService implements ISubmissionService {
         String existing = submission.getTestLogs() != null ? submission.getTestLogs() : "";
         submission.setTestLogs(existing + logs);
         submissionRepository.save(submission);
-
-        webSocketService.sendLogAppend(submissionId, "test", logs, "info");
     }
 
     @Override
@@ -1437,7 +1423,6 @@ public class SubmissionService implements ISubmissionService {
         submissionRepository.save(submission);
 
         statusCacheService.cacheStatus(submission);
-        webSocketService.sendCompleted(submissionId, SubmissionStatusCacheDTO.fromEntity(submission));
     }
 
     private Map<String, Object> fetchChallengeDataCached(Long challengeId, Map<Long, Map<String, Object>> cache) {
@@ -1473,8 +1458,7 @@ public class SubmissionService implements ISubmissionService {
     }
 
     private SubmissionDTO buildSubmissionDto(Submission submission, Long viewerId, boolean isAdmin, boolean isTeacher) {
-        String wsTopic = webSocketService.getWsTopicForSubmission(submission.getId());
-        SubmissionDTO dto = SubmissionDTO.fromEntity(submission, wsTopic);
+        SubmissionDTO dto = SubmissionDTO.fromEntity(submission);
         enrichTeacherGradingFlags(submission, dto, viewerId, isTeacher);
         return dto;
     }
@@ -1566,7 +1550,6 @@ public class SubmissionService implements ISubmissionService {
 
         submissionRepository.save(submission);
         statusCacheService.cacheStatus(submission);
-        webSocketService.sendCompleted(submissionId, SubmissionStatusCacheDTO.fromEntity(submission));
 
         boolean notify = request.getNotifyStudent() == null || Boolean.TRUE.equals(request.getNotifyStudent());
         if (notify) {
@@ -1917,7 +1900,6 @@ public class SubmissionService implements ISubmissionService {
     private void persistAfterTeacherPenaltyChange(Long submissionId, Submission submission) {
         submissionRepository.save(submission);
         statusCacheService.cacheStatus(submission);
-        webSocketService.sendCompleted(submissionId, SubmissionStatusCacheDTO.fromEntity(submission));
     }
 
     private static Instant parsePenaltyRevocationClockStart(Map<String, Object> entry) {
@@ -1994,7 +1976,6 @@ public class SubmissionService implements ISubmissionService {
 
         submissionRepository.save(submission);
         statusCacheService.cacheStatus(submission);
-        webSocketService.sendCompleted(submissionId, SubmissionStatusCacheDTO.fromEntity(submission));
 
         return buildSubmissionDto(submission, teacherId, false, true);
     }

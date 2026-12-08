@@ -44,7 +44,6 @@ public class SecurityConfig {
                             "/actuator/health",
                             "/actuator/info",
                             "/actuator/prometheus",
-                            "/ws/**",
                             "/internal/**",
                             "/api/submissions/public/**",
                             "/error"
