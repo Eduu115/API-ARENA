@@ -145,7 +145,7 @@ Cerrar por hoy. Retomar por aquí, en este orden:
 | Logo Gubia | Kit SVG oficial; ahora es wordmark + `https://gubiadigital.es`. |
 | **DeepL** | `DEEPL_API_KEY` solo en el `.env` del servidor (el maintainer la pone). No commitear. |
 | Social beta | Código en prod con `APP_SOCIAL_ENABLED=false`. Encender el flag cuando se quiera. |
-| **AA-115 fase 2** | Plan en `docs/DB-ARCHITECTURE-PLAN.md`. El SQL de normalización JSON **no** se ha aplicado. Backup antes. |
+| **AA-115 fase 2** | Plan en `docs/DB-ARCHITECTURE-PLAN.md`. **B02** (`challenge_required_endpoints`) en código: challenge-service dual-write, lee filas si existen y si no el JSONB, `ddl-auto=validate`; SQL `create-` / `alter-…-backfill` / `rollback-challenge-required-endpoints.sql` ensayado en copia, **no** aplicado en producción (orden: create → deploy → backfill). B03+ sin empezar. Backup antes. |
 | i18n EN\|ES | Solo Docs (+ trozos de auth/content). Fase 0 en `docs/BACKLOG-I18N-FULL-WEB.md` antes de más UI. |
 | E2E smoke cron | Workflow parado desde 2026-10-01 (inactividad GitHub). El script ya borra el usuario de prueba al salir. |
 | Agentes Cursor | ~22 chats `IDLE`/`ERROR` de tickets ya mergeados. Archivar en cursor.com/agents; no tienen trabajo. |
