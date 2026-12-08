@@ -13,6 +13,7 @@ import com.apiarena.challengeservice.model.dto.CreateChallengeRequest;
 import com.apiarena.challengeservice.model.dto.UpdateChallengeRequest;
 import com.apiarena.challengeservice.model.entities.Category;
 import com.apiarena.challengeservice.model.entities.Challenge;
+import com.apiarena.challengeservice.model.entities.RequiredEndpointRows;
 import com.apiarena.challengeservice.model.repositories.CategoryRepository;
 import com.apiarena.challengeservice.repository.ChallengeRepository;
 
@@ -58,6 +59,7 @@ public class ChallengeService implements IChallengeService {
         challenge.setDifficulty(difficulty);
         challenge.setCategory(category);
         challenge.setRequiredEndpoints(request.getRequiredEndpoints());
+        RequiredEndpointRows.sync(challenge, request.getRequiredEndpoints());
         challenge.setRequiredStatusCodes(request.getRequiredStatusCodes());
         challenge.setRequiredHeaders(request.getRequiredHeaders());
         challenge.setTestSuite(request.getTestSuite());
@@ -82,6 +84,7 @@ public class ChallengeService implements IChallengeService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<ChallengeDTO> getMyChallenges(Long userId, boolean includeInactive) {
         if (userId == null) {
             throw new IllegalArgumentException("User ID is required");
@@ -93,6 +96,7 @@ public class ChallengeService implements IChallengeService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ChallengeDTO getChallengeById(Long id) {
         Challenge challenge = challengeRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Challenge not found with id: " + id));
@@ -100,6 +104,7 @@ public class ChallengeService implements IChallengeService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ChallengeDTO getChallengeBySlug(String slug) {
         Challenge challenge = challengeRepository.findBySlug(slug)
                 .orElseThrow(() -> new IllegalArgumentException("Challenge not found with slug: " + slug));
@@ -214,6 +219,7 @@ public class ChallengeService implements IChallengeService {
         }
         if (request.getRequiredEndpoints() != null) {
             challenge.setRequiredEndpoints(request.getRequiredEndpoints());
+            RequiredEndpointRows.sync(challenge, request.getRequiredEndpoints());
         }
         if (request.getRequiredStatusCodes() != null) {
             challenge.setRequiredStatusCodes(request.getRequiredStatusCodes());

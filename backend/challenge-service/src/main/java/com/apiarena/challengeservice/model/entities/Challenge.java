@@ -2,13 +2,17 @@ package com.apiarena.challengeservice.model.entities;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -19,13 +23,17 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Table(name = "challenges")
@@ -69,9 +77,21 @@ public class Challenge {
     @Column(name = "time_limit_minutes", nullable = false)
     private Integer timeLimitMinutes = 60;
 
+    /**
+     * Still written on every save (B02 expand step). Read only for a challenge
+     * that has no {@link #requiredEndpointRows}.
+     */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "required_endpoints", columnDefinition = "jsonb")
     private Map<String, Object> requiredEndpoints;
+
+    /** Normalized copy of {@link #requiredEndpoints}; see RequiredEndpointRows. */
+    @OneToMany(mappedBy = "challenge", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position ASC")
+    @BatchSize(size = 50)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<ChallengeRequiredEndpoint> requiredEndpointRows = new ArrayList<>();
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "required_status_codes", columnDefinition = "jsonb")
