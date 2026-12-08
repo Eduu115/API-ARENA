@@ -108,7 +108,8 @@ class EmailTwoFactorLoginTest {
                 rateLimiter,
                 () -> CODE,
                 mail,
-                Clock.systemUTC());
+                Clock.systemUTC(),
+                countingAttempts());
 
         service = new EmailTwoFactorService(sessions, codeService, methods, users);
     }
@@ -156,5 +157,12 @@ class EmailTwoFactorLoginTest {
         codes.removeIf(existing -> existing.getId().equals(row.getId()));
         codes.add(row);
         return row;
+    }
+
+    /** Attempt limits are covered in EmailTwoFactorCodeServiceTest; here every try is allowed. */
+    private static TwoFactorAttemptCounter countingAttempts() {
+        TwoFactorAttemptCounter counter = mock(TwoFactorAttemptCounter.class);
+        when(counter.tryCount(any(), anyInt())).thenReturn(true);
+        return counter;
     }
 }
