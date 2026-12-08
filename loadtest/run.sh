@@ -3,7 +3,7 @@
 #
 #   loadtest/run.sh <profile> [internal|edge]
 #
-#   profile   smoke | load | stress | spike | soak  (loadtest/k6/lib/profiles.js)
+#   profile   smoke | load | stress | spike | soak | breakpoint  (loadtest/k6/lib/profiles.js)
 #   internal  (default) k6 joins apiarena-network and hits the frontend directly, one
 #             X-Real-IP per VU: measures the app as N different visitors would load it.
 #   edge      https://apiarena.net through the router and NPM. From the house all VUs
@@ -18,7 +18,7 @@
 # k6 output, an HTML report, docker stats and host memory samples.
 set -euo pipefail
 
-profile="${1:?usage: loadtest/run.sh <smoke|load|stress|spike|soak> [internal|edge]}"
+profile="${1:?usage: loadtest/run.sh <smoke|load|stress|spike|soak|breakpoint> [internal|edge]}"
 target="${2:-internal}"
 K6_IMAGE="${K6_IMAGE:-grafana/k6:2.4.0}"
 MIN_AVAILABLE_MB="${MIN_AVAILABLE_MB:-1536}"
@@ -90,7 +90,7 @@ docker run -d --name "$NAME" \
   -u "$(id -u):$(id -g)" \
   "${net[@]}" \
   -v "$here/k6:/scripts:ro" -v "$out:/out" \
-  -e PROFILE="$profile" -e BASE_URL="$base" -e PER_VU_IP="$per_vu_ip" \
+  -e PROFILE="$profile" -e BASE_URL="$base" -e PER_VU_IP="$per_vu_ip" -e STEPS="${STEPS:-0}" \
   -e K6_WEB_DASHBOARD=true -e K6_WEB_DASHBOARD_EXPORT=/out/report.html \
   "$K6_IMAGE" run --summary-export /out/summary.json /scripts/anonymous.js >/dev/null
 
