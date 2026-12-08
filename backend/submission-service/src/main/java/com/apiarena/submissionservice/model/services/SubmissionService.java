@@ -256,7 +256,7 @@ public class SubmissionService implements ISubmissionService {
 
     private void notifyAuthDevelopmentTime(Long userId, int seconds) {
         try {
-            HttpHeaders headers = new HttpHeaders();
+            HttpHeaders headers = buildInternalHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             Map<String, Integer> body = Map.of("seconds", seconds);
             HttpEntity<Map<String, Integer>> entity = new HttpEntity<>(body, headers);
@@ -861,9 +861,11 @@ public class SubmissionService implements ISubmissionService {
                         "pipelineTotalScore", pipelineScoreInt,
                         "submissionId", sub.getId()
                 );
+                HttpHeaders rewardHeaders = buildInternalHeaders();
+                rewardHeaders.setContentType(MediaType.APPLICATION_JSON);
                 restTemplate.postForEntity(
                         authServiceUrl + "/internal/users/" + sub.getUserId() + "/reward",
-                        rewardBody, Void.class);
+                        new HttpEntity<>(rewardBody, rewardHeaders), Void.class);
             } catch (Exception e) {
                 log.error("Failed to apply rewards to auth-service for submission {}: {}",
                         submissionId, e.getMessage());
