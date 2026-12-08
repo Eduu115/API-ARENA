@@ -2,9 +2,12 @@ package com.apiarena.challengeservice.model.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 import com.apiarena.challengeservice.model.entities.Challenge;
+import com.apiarena.challengeservice.model.entities.ChallengeRequiredEndpoint;
+import com.apiarena.challengeservice.model.entities.RequiredEndpointRows;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -63,7 +66,11 @@ public class ChallengeDTO {
         
         dto.setMaxScore(challenge.getMaxScore());
         dto.setTimeLimitMinutes(challenge.getTimeLimitMinutes());
-        dto.setRequiredEndpoints(challenge.getRequiredEndpoints());
+        // B02: rows when this challenge has them, otherwise the JSON column.
+        List<ChallengeRequiredEndpoint> endpointRows = challenge.getRequiredEndpointRows();
+        dto.setRequiredEndpoints(endpointRows != null && !endpointRows.isEmpty()
+                ? RequiredEndpointRows.toJson(endpointRows)
+                : challenge.getRequiredEndpoints());
         dto.setRequiredStatusCodes(challenge.getRequiredStatusCodes());
         dto.setRequiredHeaders(challenge.getRequiredHeaders());
         dto.setTestSuite(challenge.getTestSuite());

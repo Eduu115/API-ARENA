@@ -155,6 +155,45 @@ CREATE TABLE IF NOT EXISTS challenges (
 );
 
 -- ===========================================
+-- Tabla: challenge_required_endpoints (B02, docs/DB-ARCHITECTURE-PLAN.md)
+-- One row per item of challenges.required_endpoints.items, in list order.
+-- The JSONB column stays (expand step); see create-challenge-required-endpoints.sql.
+-- ===========================================
+CREATE TABLE IF NOT EXISTS challenge_required_endpoints (
+    id               BIGSERIAL PRIMARY KEY,
+    challenge_id     BIGINT NOT NULL REFERENCES challenges(id) ON DELETE CASCADE,
+    position         INTEGER NOT NULL CHECK (position >= 0),
+    http_method      VARCHAR(16) NOT NULL,
+    path             VARCHAR(500) NOT NULL,
+    expect_status    INTEGER,
+    description      TEXT,
+    request_body     TEXT,
+    request_body_key VARCHAR(8),
+    CONSTRAINT uq_challenge_required_endpoints_pos UNIQUE (challenge_id, position),
+    CONSTRAINT ck_challenge_required_endpoints_method CHECK (
+        http_method IN ('GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS','WS','WEBSOCKET')
+    ),
+    CONSTRAINT ck_challenge_required_endpoints_status CHECK (
+        expect_status IS NULL OR (expect_status BETWEEN 100 AND 599)
+    ),
+    CONSTRAINT ck_challenge_required_endpoints_body_key CHECK (
+        (request_body IS NULL AND request_body_key IS NULL)
+        OR (request_body IS NOT NULL AND request_body_key IN ('body','jsonBody'))
+    )
+);
+
+CREATE INDEX IF NOT EXISTS idx_challenge_required_endpoints_challenge
+    ON challenge_required_endpoints (challenge_id, position);
+
+CREATE TABLE IF NOT EXISTS challenge_required_endpoint_attrs (
+    id           BIGSERIAL PRIMARY KEY,
+    endpoint_id  BIGINT NOT NULL REFERENCES challenge_required_endpoints(id) ON DELETE CASCADE,
+    attr_key     VARCHAR(100) NOT NULL,
+    attr_value   TEXT NOT NULL,
+    CONSTRAINT uq_challenge_required_endpoint_attrs UNIQUE (endpoint_id, attr_key)
+);
+
+-- ===========================================
 -- Tabla: teacher_groups
 -- ===========================================
 CREATE TABLE IF NOT EXISTS teacher_groups (

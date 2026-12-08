@@ -224,6 +224,13 @@ CREATE TABLE IF NOT EXISTS challenge_required_endpoint_attrs (
 
 **Rollback.** `rollback-002` drops `challenge_required_endpoint_attrs` and `challenge_required_endpoints`. The JSON column is untouched. Redeploy the previous challenge-service image.
 
+**As implemented** (`create-challenge-required-endpoints.sql`, `alter-challenge-required-endpoints-backfill.sql`, `rollback-challenge-required-endpoints.sql`; the repo names scripts by subject, not by number):
+
+- One extra column, `request_body_key` (`body` | `jsonBody`, CHECK-ed), because the DDL above has nowhere to keep which key the assembler must emit. If an item has both, `body` fills `request_body` and `jsonBody` goes to attrs.
+- `attr_value` is the JSON text of a scalar (`"204"`, `204`, `true`, `null`), so a string stays a string. A known key whose value does not fit its column (`expectStatus: "204"`, `description: null`) also goes to attrs. Nested values are not stored anywhere new.
+- Same rule in SQL and in `RequiredEndpointRows.java`: an item is stored only if it is an object with a method from the CHECK list, a string path of at most 500 chars, and scalar values. The backfill aborts on anything else; the service instead writes no rows for that challenge, and reads fall back to the JSON column, which every save still writes. Production at rehearsal time: 12 challenges, 42 items, only `method` and `path`.
+- The backfill locks the three tables (`SHARE ROW EXCLUSIVE`, `lock_timeout` 5 s) so its checks see one snapshot. It ends by rebuilding every item from the rows and comparing it to the JSON (`IS DISTINCT FROM` on `jsonb`); any difference aborts.
+
 ### B03 — `hints` and `learning_objectives`
 
 **Current state.** Both are JSONB `{"items":["..."]}` (seed and `CreateChallenge.jsx`). Display-only on the specs screen. Not read by the scorer.
