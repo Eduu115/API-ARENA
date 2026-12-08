@@ -20,4 +20,8 @@ public interface TwoFactorEmailCodeRepository extends JpaRepository<TwoFactorEma
     @Query("UPDATE TwoFactorEmailCode c SET c.attempts = c.attempts + 1 WHERE c.id = :id AND c.attempts < :max")
     int incrementAttemptsBelow(@Param("id") Long id, @Param("max") int max);
 
+    /** Account erasure: removes every row of this user. */
+    @Modifying
+    @Query("DELETE FROM TwoFactorEmailCode c WHERE c.userId = :userId")
+    int deleteAllForUser(@Param("userId") Long userId);
 }
