@@ -39,6 +39,7 @@ const TeacherChallenges = lazyWithRetry(() => import("../pages/teacher/TeacherCh
 const CreateChallenge = lazyWithRetry(() => import("../pages/teacher/CreateChallenge"));
 const TeacherGroups = lazyWithRetry(() => import("../pages/teacher/TeacherGroups"));
 const TeacherOnboarding = lazyWithRetry(() => import("../pages/teacher/TeacherOnboarding"));
+const TeacherApply = lazyWithRetry(() => import("../pages/teacher/TeacherApply"));
 const ChallengeSubmit = lazyWithRetry(() => import("../pages/challenges/ChallengeSubmit"));
 const AdminLayout = lazyWithRetry(() => import("../layouts/AdminLayout"));
 const AdminDashboard = lazyWithRetry(() => import("../pages/admin/AdminDashboard"));
@@ -111,6 +112,7 @@ function AppRoutes() {
           <Route path="friends" element={<Friends />} />
           <Route path="social" element={<Social />} />
           <Route path="notifications" element={<Notifications />} />
+          <Route path="teacher/apply" element={<TeacherApply />} />
         </Route>
 
         <Route element={<TeacherLayout />}>
