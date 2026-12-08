@@ -320,7 +320,6 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SANDBOX_RUNNER_MODE: ${SANDBOX_RUNNER_MODE:-dind}
       # Candidate network lives inside sandbox-dind (not the host compose bridge).
       SANDBOX_DIND_NETWORK: ${SANDBOX_DIND_NETWORK:-apiarena-candidates-internal}
@@ -376,7 +375,6 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       TESTING_INTERNAL_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       JWT_SECRET: ${JWT_SECRET}
       MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus
@@ -479,13 +477,11 @@ services:
     container_name: apiarena-metrics
     depends_on:
       postgres: { condition: service_healthy }
-      kafka: { condition: service_started }
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-apiarena}
       <<: [*db-pool, *java-tool-options]
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SERVICES_AUTH_URL: http://apiarena-auth:8081
       SERVICES_INTERNAL_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       JWT_SECRET: ${JWT_SECRET}
