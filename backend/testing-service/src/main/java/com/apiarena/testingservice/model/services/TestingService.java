@@ -54,20 +54,6 @@ public class TestingService {
     @Autowired
     private RestTemplate restTemplate;
 
-    public List<TestResultDTO> getResultsBySubmission(Long submissionId) {
-        return testResultRepository.findBySubmissionIdOrderByCreatedAtAsc(submissionId)
-                .stream()
-                .map(TestResultDTO::fromEntity)
-                .toList();
-    }
-
-    public List<TestResultDTO> getResultsByType(Long submissionId, TestResult.TestType type) {
-        return testResultRepository.findBySubmissionIdAndTestType(submissionId, type)
-                .stream()
-                .map(TestResultDTO::fromEntity)
-                .toList();
-    }
-
     @Transactional
     public TestSuiteResultDTO runFunctionalTests(RunTestsRequest request) {
         log.info("Running functional HTTP tests for submission {}", request.getSubmissionId());
