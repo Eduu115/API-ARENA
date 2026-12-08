@@ -157,3 +157,26 @@ export function getAudit({ page = 0, size = 50 } = {}) {
 export function getUserSubmissions(userId) {
   return request(`/api/submissions/admin/users/${userId}`);
 }
+
+export function listTeacherApplications({ status = "", page = 0, size = 25 } = {}) {
+  const p = new URLSearchParams();
+  if (status) p.set("status", status);
+  p.set("page", String(page));
+  p.set("size", String(size));
+  return request(`/api/auth/admin/teacher-applications?${p.toString()}`);
+}
+
+export function getTeacherApplication(id) {
+  return request(`/api/auth/admin/teacher-applications/${id}`);
+}
+
+export function approveTeacherApplication(id) {
+  return request(`/api/auth/admin/teacher-applications/${id}/approve`, { method: "POST" });
+}
+
+export function rejectTeacherApplication(id, reason) {
+  return request(`/api/auth/admin/teacher-applications/${id}/reject`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+}

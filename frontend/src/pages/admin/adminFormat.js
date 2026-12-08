@@ -38,3 +38,10 @@ export function adminTypeLabel(caps) {
   }
   return parts.join(" + ");
 }
+
+/** Pill colour for a teacher request status. */
+export function teacherAppPill(status) {
+  if (status === "APPROVED") return "admin-pill--ok";
+  if (status === "REJECTED") return "admin-pill--bad";
+  return "admin-pill--warn";
+}
