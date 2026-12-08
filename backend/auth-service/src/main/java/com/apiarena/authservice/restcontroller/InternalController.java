@@ -42,24 +42,32 @@ public class InternalController {
     private String internalServiceToken;
 
     @PostMapping("/users/{id}/reward")
-    public ResponseEntity<Void> applyReward(@PathVariable Long id, @RequestBody RewardRequest request) {
+    public ResponseEntity<Void> applyReward(
+            @RequestHeader(value = "X-Internal-Token", required = false) String token,
+            @PathVariable Long id,
+            @RequestBody RewardRequest request) {
+        requireInternalToken(token);
         userService.applyReward(id, request);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/users/{id}/development-time")
     public ResponseEntity<Void> addDevelopmentTime(
+            @RequestHeader(value = "X-Internal-Token", required = false) String token,
             @PathVariable Long id,
             @Valid @RequestBody DevelopmentTimeDeltaRequest request) {
+        requireInternalToken(token);
         userService.addDevelopmentTimeSeconds(id, request.getSeconds());
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/users/{id}/notification-email")
     public ResponseEntity<Void> sendNotificationEmail(
+            @RequestHeader(value = "X-Internal-Token", required = false) String token,
             @PathVariable Long id,
             @Valid @RequestBody InternalNotificationEmailRequest request
     ) {
+        requireInternalToken(token);
         userService.sendNotificationEmail(id, request.title(), request.body(), request.importance());
         return ResponseEntity.accepted().build();
     }
