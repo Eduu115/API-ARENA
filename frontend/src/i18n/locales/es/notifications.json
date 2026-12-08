@@ -33,6 +33,9 @@
     "viewChallenge": "Ver challenge →",
     "viewFeed": "Abrir Social →",
     "becomeTeacher": "Autentícate como profesor →",
-    "openInbox": "Abrir bandeja →"
+    "openInbox": "Abrir bandeja →",
+    "viewTeacherRequest": "Ver la solicitud →",
+    "openTeacherArea": "Abrir el área de profesor →",
+    "reviewTeacherRequest": "Revisar la solicitud →"
   }
 }
