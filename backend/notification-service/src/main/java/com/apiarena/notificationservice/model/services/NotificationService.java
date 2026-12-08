@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.apiarena.notificationservice.kafka.SubmissionCompletedEvent;
 import com.apiarena.notificationservice.model.dto.InternalAchievementUnlockedRequest;
 import com.apiarena.notificationservice.model.dto.InternalNewChallengePublishedRequest;
+import com.apiarena.notificationservice.model.dto.InternalTeacherApplicationRequest;
 import com.apiarena.notificationservice.model.dto.InternalTeacherSubmissionReviewRequest;
 import com.apiarena.notificationservice.model.dto.NotificationDTO;
 import com.apiarena.notificationservice.model.entities.Notification;
@@ -36,6 +37,9 @@ public class NotificationService {
     public static final String TYPE_NEW_CHALLENGE_PUBLISHED = "NEW_CHALLENGE_PUBLISHED";
 
     public static final String TYPE_FRIEND_POST = "FRIEND_POST_PUBLISHED";
+
+    /** Prefix + event: TEACHER_APPLICATION_SUBMITTED / _APPROVED / _REJECTED / _REVIEW_REQUESTED. */
+    public static final String TYPE_TEACHER_APPLICATION_PREFIX = "TEACHER_APPLICATION_";
 
     private static final Duration FRIEND_POST_COOLDOWN = Duration.ofMinutes(30);
 
@@ -276,6 +280,72 @@ public class NotificationService {
         n.setMetadataJson(metadataJson);
         n.setSourceSubmissionId(null);
 
+        notificationRepository.save(n);
+        NotificationDTO dto = toDto(n);
+        long unread = notificationRepository.countByUserIdAndReadAtIsNull(body.userId());
+        notificationPushService.pushNewNotification(body.userId(), dto, unread);
+    }
+
+    /**
+     * Teacher access application: receipt and decision for the applicant, "new request" for each
+     * MODERATION admin. In-app only; auth-service sends its own emails, so nothing is mirrored.
+     */
+    @Transactional
+    public void createTeacherApplicationNotification(InternalTeacherApplicationRequest body) {
+        if (body == null || body.userId() == null || body.applicationId() == null || body.event() == null) {
+            return;
+        }
+        boolean es = body.locale() != null && body.locale().trim().equalsIgnoreCase("es");
+        String applicant = body.applicantUsername() != null && !body.applicantUsername().isBlank()
+                ? body.applicantUsername().trim()
+                : (es ? "Un usuario" : "A user");
+        String reason = body.reason() != null ? body.reason().trim() : "";
+        String title;
+        String text;
+        NotificationImportance importance = NotificationImportance.INFO;
+        switch (body.event()) {
+            case "SUBMITTED" -> {
+                title = es ? "Solicitud de profesor enviada" : "Teacher request sent";
+                text = es ? "Una persona la revisará. Te avisaremos cuando haya una decisión."
+                        : "A person will review it. We will let you know when there is a decision.";
+            }
+            case "APPROVED" -> {
+                importance = NotificationImportance.IMPORTANT;
+                title = es ? "Solicitud de profesor aprobada" : "Teacher request approved";
+                text = es ? "Tu cuenta ya tiene el rol de profesor. Abre el área de profesor."
+                        : "Your account now has the teacher role. Open the teacher area.";
+            }
+            case "REJECTED" -> {
+                importance = NotificationImportance.IMPORTANT;
+                title = es ? "Solicitud de profesor no aprobada" : "Teacher request not approved";
+                text = (es ? "Motivo: " : "Reason: ") + reason
+                        + (es ? " Puedes enviar una solicitud nueva." : " You can send a new request.");
+            }
+            case "REVIEW_REQUESTED" -> {
+                importance = NotificationImportance.ALERTS;
+                title = es ? "Nueva solicitud de profesor" : "New teacher request";
+                text = es ? applicant + " ha pedido el rol de profesor. Revísala en la consola de admin."
+                        : applicant + " asked for the teacher role. Review it in the admin console.";
+            }
+            default -> {
+                return;
+            }
+        }
+        Map<String, Object> meta = new HashMap<>();
+        meta.put("applicationId", body.applicationId());
+        String metadataJson;
+        try {
+            metadataJson = objectMapper.writeValueAsString(meta);
+        } catch (Exception e) {
+            metadataJson = "{}";
+        }
+        Notification n = new Notification();
+        n.setUserId(body.userId());
+        n.setType(TYPE_TEACHER_APPLICATION_PREFIX + body.event());
+        n.setImportance(importance);
+        n.setTitle(title);
+        n.setBody(text);
+        n.setMetadataJson(metadataJson);
         notificationRepository.save(n);
         NotificationDTO dto = toDto(n);
         long unread = notificationRepository.countByUserIdAndReadAtIsNull(body.userId());
