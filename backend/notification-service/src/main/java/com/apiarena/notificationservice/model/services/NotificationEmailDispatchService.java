@@ -25,6 +25,9 @@ public class NotificationEmailDispatchService {
     @Value("${services.auth-url:http://localhost:8081}")
     private String authServiceUrl;
 
+    @Value("${services.internal-token:}")
+    private String internalToken;
+
     public NotificationEmailDispatchService(RestTemplate restTemplate) {
         this.restTemplate = restTemplate;
     }
@@ -55,6 +58,9 @@ public class NotificationEmailDispatchService {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
+        if (internalToken != null && !internalToken.isBlank()) {
+            headers.set("X-Internal-Token", internalToken);
+        }
 
         try {
             restTemplate.postForEntity(url, new HttpEntity<>(body, headers), Void.class);
