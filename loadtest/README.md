@@ -20,10 +20,30 @@ loadtest/run.sh load               # 30 visitors (one class), 10 min
 loadtest/run.sh spike              # 0 -> 100 in 10 s
 loadtest/run.sh stress             # 50 -> 100 -> 200 -> 300
 loadtest/run.sh soak               # 30 visitors for 1 h (heap growth)
+STEPS=1 loadtest/run.sh breakpoint # wiring check: one step, ~100 req/s
+loadtest/run.sh breakpoint         # ~100 -> 2000 req/s, no pauses, stops where it breaks
 loadtest/run.sh smoke edge         # same flow through https://apiarena.net
 ```
 
 Profiles live in `k6/lib/profiles.js`.
+
+### Breakpoint
+
+The other profiles are a closed model: N visitors who pause between clicks, so the
+load depends on how fast the app answers. `breakpoint` is an open model: a fixed number
+of new visits per second (each visit is the whole flow, ~10-11 requests) with no pauses,
+in steps of 10, 25, 50, 100, 150 and 200 visits/s (1 min ramp + 2 min hold each).
+
+- Every request carries its `step` tag, and each step has its own abort thresholds:
+  more than 5% errors or an API p95 over **1 s** in that step stops the run. The global
+  thresholds are cumulative, so on their own they would react late.
+- One `X-Real-IP` per visit instead of per VU: a VU without pauses would go over the
+  40 r/s per-IP limit by itself and we would be measuring the limiter.
+- At most 500 VUs. Past that k6 reports `dropped_iterations` instead of growing: the
+  app is already saturated.
+- k6 runs on the same host (2 CPUs), so near the top it competes with the app for CPU.
+  Read the last steps with that in mind.
+- Run it only after `stress` has passed, and only after a `STEPS=1` check.
 
 ## Targets
 

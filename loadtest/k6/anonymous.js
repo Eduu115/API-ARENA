@@ -1,7 +1,10 @@
 // Anonymous visitor, read only: landing page, challenge catalogue, a challenge, the
 // leaderboard, a public profile, roadmap, news and changelog. Nothing here writes to the database.
 //
-//   PROFILE    smoke | load | stress | spike | soak   (lib/profiles.js)
+//   PROFILE    smoke | load | stress | spike | soak   closed model: N visitors with pauses
+//              breakpoint                              open model: visits/s, no pauses,
+//                                                      aborts at the first step that degrades
+//   STEPS      breakpoint only: keep the first n steps (STEPS=1 checks the wiring)
 //   BASE_URL   https://apiarena.net (edge, through NPM) or http://apiarena-frontend
 //   PER_VU_IP  1 = send X-Real-IP 198.18.x.y per VU. The frontend only trusts it from
 //              apiarena-network, so it has effect only with BASE_URL=http://apiarena-frontend.
@@ -11,31 +14,59 @@
 import http from 'k6/http';
 import { check, group, sleep } from 'k6';
 import exec from 'k6/execution';
-import { stagesFor } from './lib/profiles.js';
+import { RATE_PROFILES, rateStages, rateStepsFor, stagesFor, stepAt } from './lib/profiles.js';
 
 const BASE_URL = (__ENV.BASE_URL || 'https://apiarena.net').replace(/\/$/, '');
 const PROFILE = __ENV.PROFILE || 'smoke';
 const PER_VU_IP = __ENV.PER_VU_IP === '1';
 const LOCALES = ['es', 'en'];
+const OPEN = PROFILE in RATE_PROFILES;
+const RATES = OPEN ? rateStepsFor(PROFILE, parseInt(__ENV.STEPS || '0', 10)) : [];
 
-export const options = {
-  scenarios: {
-    visitors: {
+// Abort criteria: past these the test stops by itself (after 30s, to skip warm-up noise).
+const thresholds = {
+  http_req_failed: [{ threshold: 'rate<0.05', abortOnFail: true, delayAbortEval: '30s' }],
+  'http_req_duration{kind:api}': [
+    { threshold: 'p(95)<2000', abortOnFail: true, delayAbortEval: '30s' },
+  ],
+  'http_req_duration{kind:static}': ['p(95)<1000'],
+  checks: ['rate>0.95'],
+};
+
+// The global thresholds above are cumulative: after minutes of fast answers a breaking
+// step barely moves them. Per-step thresholds judge each step on its own requests, and
+// are stricter (API p95 1 s) so production is not kept broken for long.
+RATES.forEach((rate, i) => {
+  const step = i + 1;
+  thresholds[`http_req_failed{step:${step}}`] = [
+    { threshold: 'rate<0.05', abortOnFail: true, delayAbortEval: '30s' },
+  ];
+  thresholds[`http_req_duration{kind:api,step:${step}}`] = [
+    { threshold: 'p(95)<1000', abortOnFail: true, delayAbortEval: '30s' },
+  ];
+});
+
+const scenario = OPEN
+  ? {
+      executor: 'ramping-arrival-rate',
+      startRate: 1,
+      timeUnit: '1s',
+      stages: rateStages(RATES),
+      preAllocatedVUs: 50,
+      // Past this k6 drops visits (dropped_iterations) instead of piling up VUs: the
+      // app is already saturated by then, and k6 stays inside its 1 GB.
+      maxVUs: 500,
+    }
+  : {
       executor: 'ramping-vus',
       startVUs: 0,
       stages: stagesFor(PROFILE),
       gracefulRampDown: '30s',
-    },
-  },
-  // Abort criteria: past these the test stops by itself (after 30s, to skip warm-up noise).
-  thresholds: {
-    http_req_failed: [{ threshold: 'rate<0.05', abortOnFail: true, delayAbortEval: '30s' }],
-    'http_req_duration{kind:api}': [
-      { threshold: 'p(95)<2000', abortOnFail: true, delayAbortEval: '30s' },
-    ],
-    'http_req_duration{kind:static}': ['p(95)<1000'],
-    checks: ['rate>0.95'],
-  },
+    };
+
+export const options = {
+  scenarios: { visitors: scenario },
+  thresholds,
   summaryTrendStats: ['avg', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
   userAgent: 'apiarena-k6-loadtest',
   insecureSkipTLSVerify: false,
@@ -44,8 +75,12 @@ export const options = {
 function headers() {
   if (!PER_VU_IP) return {};
   // 198.18.0.0/15 is reserved for benchmarks (RFC 2544): never a real visitor.
-  const id = exec.vu.idInTest;
-  return { 'X-Real-IP': `198.18.${(id >> 8) & 255}.${id & 255}` };
+  // Closed model: one address per VU. Open model: one per visit, since a VU without
+  // pauses would go past the 40 r/s per-IP limit alone and we would measure the limiter.
+  // setup() runs outside any scenario (VU id 0), where exec.scenario is not available.
+  const inScenario = exec.vu.idInTest > 0;
+  const id = (OPEN && inScenario ? exec.scenario.iterationInTest : exec.vu.idInTest) % 131072;
+  return { 'X-Real-IP': `198.${18 + (id >> 16)}.${(id >> 8) & 255}.${id & 255}` };
 }
 
 function get(path, name, kind = 'api') {
@@ -67,6 +102,7 @@ function pick(list) {
 }
 
 function think(min, max) {
+  if (OPEN) return;
   sleep(min + Math.random() * (max - min));
 }
 
@@ -91,6 +127,10 @@ export function setup() {
 }
 
 export default function (data) {
+  if (OPEN) {
+    const elapsed = Date.now() - exec.scenario.startTime;
+    exec.vu.metrics.tags.step = String(stepAt(elapsed, RATES.length));
+  }
   // First visit downloads the bundle; later iterations of the same VU have it cached.
   if (exec.vu.iterationInScenario === 0) {
     group('assets', () => {
