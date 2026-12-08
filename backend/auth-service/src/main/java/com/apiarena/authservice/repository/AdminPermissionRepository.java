@@ -14,6 +14,8 @@ public interface AdminPermissionRepository extends JpaRepository<AdminPermission
 
     List<AdminPermission> findByAdminUserIdIn(Collection<Long> adminUserIds);
 
+    List<AdminPermission> findByCapability(AdminCapability capability);
+
     boolean existsByAdminUserIdAndCapability(Long adminUserId, AdminCapability capability);
 
     void deleteByAdminUserIdAndCapability(Long adminUserId, AdminCapability capability);

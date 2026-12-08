@@ -87,6 +87,9 @@ public class UserService implements IUserService {
     @Autowired
     private SocialDataDispatchService socialDataDispatchService;
 
+    @Autowired
+    private com.apiarena.authservice.repository.TeacherApplicationRepository teacherApplicationRepository;
+
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmailIgnoreCase(email.trim())
@@ -385,6 +388,24 @@ public class UserService implements IUserService {
         root.put("activity", activity);
         root.put("consent", consent);
         root.put("social", socialDataDispatchService.exportUserData(u.getId()));
+        root.put("teacherApplications", teacherApplicationRepository.findByUserIdOrderByCreatedAtDesc(u.getId())
+                .stream()
+                .map(a -> {
+                    java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
+                    row.put("id", a.getId());
+                    row.put("status", a.getStatus() != null ? a.getStatus().name() : null);
+                    row.put("institutionName", a.getInstitutionName());
+                    row.put("institutionalEmail", a.getInstitutionalEmail());
+                    row.put("institutionalEmailVerifiedAt", a.getInstitutionalEmailVerifiedAt());
+                    row.put("personalEmail", a.getPersonalEmail());
+                    row.put("subject", a.getSubject());
+                    row.put("message", a.getMessage());
+                    row.put("rejectionReason", a.getRejectionReason());
+                    row.put("reviewedAt", a.getReviewedAt());
+                    row.put("createdAt", a.getCreatedAt());
+                    return row;
+                })
+                .toList());
         root.put("note", "Submissions and uploaded files are available from the Submissions area of the app.");
         return root;
     }

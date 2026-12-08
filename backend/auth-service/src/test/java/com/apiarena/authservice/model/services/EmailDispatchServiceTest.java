@@ -241,6 +241,34 @@ class EmailDispatchServiceTest {
     }
 
     @Test
+    void teacherApplicationEmailsAreLocalizedAndEscaped() {
+        for (String locale : new String[] {"en", "es"}) {
+            boolean es = "es".equals(locale);
+            RenderedEmail code = service.composeTeacherApplicationCodeEmail("<b>prof</b>", "654321", locale);
+            assertLayout(code, locale, null, null);
+            assertTrue(code.html().contains("654321"));
+            assertFalse(code.subject().contains("654321"));
+            assertFalse(code.html().contains("<b>prof</b>"));
+
+            String apply = BASE + "/" + locale + "/teacher/apply";
+            RenderedEmail received = service.composeTeacherApplicationReceivedEmail("prof", "IES <Arena>", locale);
+            assertLayout(received, locale, es ? "Ver la solicitud" : "View your request", apply);
+            assertFalse(received.html().contains("IES <Arena>"));
+
+            RenderedEmail approved = service.composeTeacherApplicationDecisionEmail("prof", true, null, locale);
+            // The HTML escapes accents to entities, so the label is checked in the plain text.
+            assertLayout(approved, locale, null, BASE + "/" + locale + "/teacher");
+            assertTrue(approved.text().contains(es ? "Abrir el área de profesor" : "Open the teacher area"));
+
+            RenderedEmail rejected = service.composeTeacherApplicationDecisionEmail(
+                    "prof", false, "Use <your> school address", locale);
+            assertLayout(rejected, locale, es ? "Enviar otra solicitud" : "Send a new request", apply);
+            assertTrue(rejected.text().contains("Use <your> school address"));
+            assertTrue(rejected.html().contains("Use &lt;your&gt; school address"));
+        }
+    }
+
+    @Test
     void writesEnglishPreviews() throws Exception {
         Path dir = repoRoot().resolve("docs/email-previews");
         Files.createDirectories(dir);
@@ -257,6 +285,13 @@ class EmailDispatchServiceTest {
                 "arclight", "Score posted", "Your run finished.", "IMPORTANT"));
         write(dir, "admin-password-changed.html", service.composeAdminPasswordChangedEmail("arclight", "en"));
         write(dir, "two-factor-code.html", service.composeTwoFactorCodeEmail("arclight", "654321", "LOGIN", "en"));
+        write(dir, "teacher-application-code.html", service.composeTeacherApplicationCodeEmail("arclight", "654321", "en"));
+        write(dir, "teacher-application-received.html", service.composeTeacherApplicationReceivedEmail(
+                "arclight", "IES Arena", "en"));
+        write(dir, "teacher-application-approved.html", service.composeTeacherApplicationDecisionEmail(
+                "arclight", true, null, "en"));
+        write(dir, "teacher-application-rejected.html", service.composeTeacherApplicationDecisionEmail(
+                "arclight", false, "Use the address your school gave you.", "en"));
         assertTrue(Files.readString(dir.resolve("verification.html")).contains("Verify email"));
         assertTrue(Files.readString(dir.resolve("password-reminder.html")).contains("every four months"));
     }
