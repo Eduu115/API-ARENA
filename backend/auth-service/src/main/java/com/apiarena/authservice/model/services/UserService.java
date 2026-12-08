@@ -87,6 +87,9 @@ public class UserService implements IUserService {
     @Autowired
     private SocialDataDispatchService socialDataDispatchService;
 
+    @Autowired
+    private UserOwnedDataPurger userOwnedDataPurger;
+
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmailIgnoreCase(email.trim())
@@ -421,13 +424,15 @@ public class UserService implements IUserService {
     }
 
     /**
-     * Purge the live account: cross-service submission/ZIP data, sessions, then the row. Postgres ON DELETE
-     * CASCADE removes refresh tokens, friendships, notifications, achievements, leaderboard and group links.
+     * Purge the live account: cross-service submission/ZIP data, sessions, the auth rows that hang off
+     * the user (badges, streak, weekly progress, 2FA), then the row. Postgres ON DELETE CASCADE removes
+     * refresh tokens, friendships, notifications, achievements, leaderboard and group links.
      */
     private void hardErase(User user) {
         socialDataDispatchService.purgeUserData(user.getId());
         submissionPurgeDispatchService.purgeUserData(user.getId());
         refreshTokenService.revokeAllUserTokens(user);
+        userOwnedDataPurger.purge(user.getId());
         userRepository.delete(user);
     }
 

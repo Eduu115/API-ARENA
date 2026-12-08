@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -21,4 +22,9 @@ public interface UserWeeklyProgressRepository extends JpaRepository<UserWeeklyPr
     List<UserWeeklyProgress> findByUserIdAndYearWeekKeys(
             @Param("userId") Long userId,
             @Param("yearWeekKeys") List<Integer> yearWeekKeys);
+
+    /** Account erasure: removes every row of this user. */
+    @Modifying
+    @Query("DELETE FROM UserWeeklyProgress w WHERE w.userId = :userId")
+    int deleteAllForUser(@Param("userId") Long userId);
 }

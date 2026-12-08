@@ -37,6 +37,7 @@ public class EmailTwoFactorCodeService {
     private final TwoFactorCodeGenerator codeGenerator;
     private final EmailDispatchService emailDispatchService;
     private final Clock clock;
+    private final TwoFactorAttemptCounter attemptCounter;
 
     private String dummyHash;
 
@@ -84,13 +85,13 @@ public class EmailTwoFactorCodeService {
                     ? new ApiException(HttpStatus.UNAUTHORIZED, "AUTH_2FA_CODE_EXPIRED", "That code has expired")
                     : invalid();
         }
-        if (row.getAttempts() >= MAX_ATTEMPTS) {
+        // Counted in its own transaction before the result is known: a wrong code throws and
+        // rolls back the caller, and the count must survive that.
+        if (row.getAttempts() >= MAX_ATTEMPTS || !attemptCounter.tryCount(row.getId(), MAX_ATTEMPTS)) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "AUTH_2FA_CODE_ATTEMPTS",
                     "Too many attempts. Request a new code");
         }
-        row.setAttempts(row.getAttempts() + 1);
         if (!matches) {
-            codeRepository.save(row);
             throw invalid();
         }
         row.setConsumedAt(now);

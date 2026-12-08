@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -43,6 +44,7 @@ class EmailTwoFactorCodeServiceTest {
     private TwoFactorEmailCodeRepository repository;
     private RedisRateLimiter rateLimiter;
     private EmailDispatchService emailDispatchService;
+    private TwoFactorAttemptCounter attemptCounter;
     private EmailTwoFactorCodeService service;
     private User user;
 
@@ -51,6 +53,19 @@ class EmailTwoFactorCodeServiceTest {
         repository = mock(TwoFactorEmailCodeRepository.class);
         rateLimiter = mock(RedisRateLimiter.class);
         emailDispatchService = mock(EmailDispatchService.class);
+        // Stands in for the REQUIRES_NEW counter: it updates the stored row directly, like the
+        // conditional UPDATE, without going through the caller's save().
+        attemptCounter = mock(TwoFactorAttemptCounter.class);
+        when(attemptCounter.tryCount(any(), anyInt())).thenAnswer(invocation -> {
+            Long id = invocation.getArgument(0);
+            int max = invocation.getArgument(1);
+            TwoFactorEmailCode row = rows.stream().filter(r -> r.getId().equals(id)).findFirst().orElseThrow();
+            if (row.getAttempts() >= max) {
+                return false;
+            }
+            row.setAttempts(row.getAttempts() + 1);
+            return true;
+        });
         when(rateLimiter.check(anyString(), anyInt(), any())).thenReturn(allowed());
         when(repository.save(any())).thenAnswer(invocation -> store(invocation.getArgument(0)));
         when(repository.findFirstByUserIdAndPurposeOrderByCreatedAtDescIdDesc(any(), any()))
@@ -61,7 +76,8 @@ class EmailTwoFactorCodeServiceTest {
                 rateLimiter,
                 () -> CODE,
                 emailDispatchService,
-                Clock.systemUTC());
+                Clock.systemUTC(),
+                attemptCounter);
         user = new User("arclight", "arclight@apiarena.dev", "hash", User.Role.STUDENT);
         user.setId(7L);
         user.setPreferredLocale("es");
@@ -93,6 +109,29 @@ class EmailTwoFactorCodeServiceTest {
                 () -> service.verify(user.getId(), TwoFactorCodePurpose.LOGIN, "000000"));
         assertEquals("AUTH_2FA_INVALID_CODE", wrong.getCode());
         assertEquals(1, rows.get(0).getAttempts());
+        assertNull(rows.get(0).getConsumedAt());
+    }
+
+    @Test
+    void wrongCodeIsCountedOutsideTheCallersTransaction() {
+        service.issue(user, TwoFactorCodePurpose.LOGIN);
+        TwoFactorEmailCode issued = rows.get(0);
+        org.mockito.Mockito.clearInvocations(repository);
+        assertThrows(ApiException.class,
+                () -> service.verify(user.getId(), TwoFactorCodePurpose.LOGIN, "000000"));
+        // The count goes through the separate counter; nothing is left in the caller's
+        // transaction for the rollback to undo.
+        verify(attemptCounter).tryCount(issued.getId(), 5);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void counterRefusingTheTryLocksTheCodeEvenWithTheRightCode() {
+        service.issue(user, TwoFactorCodePurpose.LOGIN);
+        org.mockito.Mockito.doReturn(false).when(attemptCounter).tryCount(any(), anyInt());
+        ApiException locked = assertThrows(ApiException.class,
+                () -> service.verify(user.getId(), TwoFactorCodePurpose.LOGIN, CODE));
+        assertEquals("AUTH_2FA_CODE_ATTEMPTS", locked.getCode());
         assertNull(rows.get(0).getConsumedAt());
     }
 
