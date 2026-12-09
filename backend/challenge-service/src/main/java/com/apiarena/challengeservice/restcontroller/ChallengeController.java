@@ -139,23 +139,30 @@ public class ChallengeController {
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Update challenge", description = "Update an existing challenge (TEACHER/ADMIN only)")
+    @Operation(summary = "Update challenge",
+            description = "Update an existing challenge (ADMIN, or the TEACHER who created it)")
     public ResponseEntity<ChallengeDTO> updateChallenge(
             @PathVariable Long id,
             @Valid @RequestBody UpdateChallengeRequest request
     ) {
-        assertCanUseDifficulty(request.getDifficulty(),
-                SecurityContextHolder.getContext().getAuthentication());
-        ChallengeDTO challenge = challengeService.updateChallenge(id, request);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        assertCanUseDifficulty(request.getDifficulty(), authentication);
+        ChallengeDTO challenge = challengeService.updateChallenge(id, request,
+                extractUserIdFromAuthentication(authentication),
+                hasAuthority(authentication, "ROLE_ADMIN"));
         return ResponseEntity.ok(challenge);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Delete challenge", description = "Soft delete a challenge (TEACHER/ADMIN only)")
+    @Operation(summary = "Delete challenge",
+            description = "Soft delete a challenge (ADMIN, or the TEACHER who created it)")
     public ResponseEntity<Void> deleteChallenge(@PathVariable Long id) {
-        challengeService.deleteChallenge(id);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        challengeService.deleteChallenge(id,
+                extractUserIdFromAuthentication(authentication),
+                hasAuthority(authentication, "ROLE_ADMIN"));
         return ResponseEntity.noContent().build();
     }
 
