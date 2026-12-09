@@ -52,6 +52,15 @@ jobs:
           fi
           git pull --ff-only
 
+      # Before any build or restart: a service with ddl-auto=validate crash-loops
+      # if a table it maps is missing (2026-12-09, PR #128 merged before its SQL).
+      # Fails with the table, the service and the create-*.sql that adds it;
+      # the running containers stay as they are. Read-only.
+      - name: Check database schema
+        run: |
+          set -euo pipefail
+          ./scripts/check-schema-before-deploy.sh
+
       # deploy.sh runs deploy/check-networks.sh before build and up: a network
       # that would have to be recreated stops the deploy with nothing touched.
       - name: Check networks, build and start
