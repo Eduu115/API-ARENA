@@ -3,9 +3,11 @@ package com.apiarena.authservice.model.services;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.apiarena.authservice.exception.ApiException;
 import com.apiarena.authservice.model.dto.AddMemberRequest;
 import com.apiarena.authservice.model.dto.CreateGroupRequest;
 import com.apiarena.authservice.model.dto.TeacherGroupDTO;
@@ -41,7 +43,7 @@ public class TeacherGroupService {
         TeacherGroup group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new IllegalArgumentException("Group not found"));
         if (!canAccessGroup(group, teacherId)) {
-            throw new SecurityException("Not your group");
+            throw new ApiException(HttpStatus.FORBIDDEN, "GROUP_NOT_YOURS", "Not your group");
         }
         return TeacherGroupDTO.fromEntity(group, true, teacherId);
     }
@@ -66,7 +68,7 @@ public class TeacherGroupService {
         TeacherGroup group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new IllegalArgumentException("Group not found"));
         if (!canAccessGroup(group, teacherId)) {
-            throw new SecurityException("Not your group");
+            throw new ApiException(HttpStatus.FORBIDDEN, "GROUP_NOT_YOURS", "Not your group");
         }
 
         group.setName(request.getName());
@@ -84,7 +86,8 @@ public class TeacherGroupService {
         TeacherGroup group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new IllegalArgumentException("Group not found"));
         if (!isPrimaryTeacher(group, teacherId)) {
-            throw new SecurityException("Only the primary teacher can assign a co-teacher");
+            throw new ApiException(HttpStatus.FORBIDDEN, "GROUP_PRIMARY_TEACHER_ONLY",
+                    "Only the primary teacher can assign a co-teacher");
         }
         validateAndSetCoTeacher(group, coTeacherId, group.getTeacher().getId());
         TeacherGroup saved = groupRepository.save(group);
@@ -96,7 +99,8 @@ public class TeacherGroupService {
         TeacherGroup group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new IllegalArgumentException("Group not found"));
         if (!isPrimaryTeacher(group, teacherId)) {
-            throw new SecurityException("Only the primary teacher can delete this group");
+            throw new ApiException(HttpStatus.FORBIDDEN, "GROUP_PRIMARY_TEACHER_ONLY",
+                    "Only the primary teacher can delete this group");
         }
         groupRepository.delete(group);
     }
@@ -106,7 +110,7 @@ public class TeacherGroupService {
         TeacherGroup group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new IllegalArgumentException("Group not found"));
         if (!canAccessGroup(group, teacherId)) {
-            throw new SecurityException("Not your group");
+            throw new ApiException(HttpStatus.FORBIDDEN, "GROUP_NOT_YOURS", "Not your group");
         }
 
         User student = userRepository.findById(request.getUserId())
@@ -134,7 +138,7 @@ public class TeacherGroupService {
         TeacherGroup group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new IllegalArgumentException("Group not found"));
         if (!canAccessGroup(group, teacherId)) {
-            throw new SecurityException("Not your group");
+            throw new ApiException(HttpStatus.FORBIDDEN, "GROUP_NOT_YOURS", "Not your group");
         }
 
         TeacherGroupMember member = memberRepository.findByGroupIdAndUserId(groupId, userId)
