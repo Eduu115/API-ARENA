@@ -3,8 +3,10 @@ package com.apiarena.challengeservice.model.services;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.apiarena.challengeservice.model.dto.ChallengeDTO;
 import com.apiarena.challengeservice.model.dto.ChallengePreviewDTO;
@@ -190,9 +192,10 @@ public class ChallengeService implements IChallengeService {
 
     @Override
     @Transactional
-    public ChallengeDTO updateChallenge(Long id, UpdateChallengeRequest request) {
+    public ChallengeDTO updateChallenge(Long id, UpdateChallengeRequest request, Long userId, boolean admin) {
         Challenge challenge = challengeRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Challenge not found with id: " + id));
+        assertCanManage(challenge, userId, admin);
 
         boolean wasActive = Boolean.TRUE.equals(challenge.getIsActive());
 
@@ -264,12 +267,27 @@ public class ChallengeService implements IChallengeService {
 
     @Override
     @Transactional
-    public void deleteChallenge(Long id) {
+    public void deleteChallenge(Long id, Long userId, boolean admin) {
         Challenge challenge = challengeRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Challenge not found with id: " + id));
+        assertCanManage(challenge, userId, admin);
 
         challenge.setIsActive(false);
         challengeRepository.save(challenge);
+    }
+
+    /**
+     * Admins manage any challenge; anyone else only the ones they authored. A missing caller id
+     * never matches, so a token without {@code userId} cannot claim a challenge whose
+     * {@code createdBy} is NULL (seeded / console-authored rows).
+     */
+    private static void assertCanManage(Challenge challenge, Long userId, boolean admin) {
+        if (admin) {
+            return;
+        }
+        if (userId == null || !userId.equals(challenge.getCreatedBy())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not own this challenge");
+        }
     }
 
     private String generateSlug(String title) {

@@ -30,7 +30,9 @@ public interface IChallengeService {
 
     List<String> getAllCategories();
 
-    ChallengeDTO updateChallenge(Long id, UpdateChallengeRequest request);
+    /** Only an admin or the challenge's author ({@code createdBy}) may update it; others get 403. */
+    ChallengeDTO updateChallenge(Long id, UpdateChallengeRequest request, Long userId, boolean admin);
 
-    void deleteChallenge(Long id);
+    /** Only an admin or the challenge's author ({@code createdBy}) may delete it; others get 403. */
+    void deleteChallenge(Long id, Long userId, boolean admin);
 }
