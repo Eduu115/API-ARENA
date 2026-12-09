@@ -39,12 +39,15 @@ const TeacherChallenges = lazyWithRetry(() => import("../pages/teacher/TeacherCh
 const CreateChallenge = lazyWithRetry(() => import("../pages/teacher/CreateChallenge"));
 const TeacherGroups = lazyWithRetry(() => import("../pages/teacher/TeacherGroups"));
 const TeacherOnboarding = lazyWithRetry(() => import("../pages/teacher/TeacherOnboarding"));
+const TeacherApply = lazyWithRetry(() => import("../pages/teacher/TeacherApply"));
 const ChallengeSubmit = lazyWithRetry(() => import("../pages/challenges/ChallengeSubmit"));
 const AdminLayout = lazyWithRetry(() => import("../layouts/AdminLayout"));
 const AdminDashboard = lazyWithRetry(() => import("../pages/admin/AdminDashboard"));
 const AdminUsers = lazyWithRetry(() => import("../pages/admin/AdminUsers"));
 const AdminUserDetail = lazyWithRetry(() => import("../pages/admin/AdminUserDetail"));
 const AdminAudit = lazyWithRetry(() => import("../pages/admin/AdminAudit"));
+const AdminTeacherApplications = lazyWithRetry(() => import("../pages/admin/AdminTeacherApplications"));
+const AdminTeacherApplicationDetail = lazyWithRetry(() => import("../pages/admin/AdminTeacherApplicationDetail"));
 const AdminContent = lazyWithRetry(() => import("../pages/admin/AdminContent"));
 const AdminContentEditor = lazyWithRetry(() => import("../pages/admin/AdminContentEditor"));
 const NewsList = lazyWithRetry(() => import("../pages/content/NewsList"));
@@ -65,6 +68,8 @@ function AppRoutes() {
         <Route index element={<AdminDashboard />} />
         <Route path="users" element={<AdminUsers />} />
         <Route path="users/:id" element={<AdminUserDetail />} />
+        <Route path="teacher-applications" element={<AdminTeacherApplications />} />
+        <Route path="teacher-applications/:id" element={<AdminTeacherApplicationDetail />} />
         <Route path="audit" element={<AdminAudit />} />
         <Route path="content" element={<AdminContent />} />
         <Route path="content/new" element={<AdminContentEditor />} />
@@ -111,6 +116,7 @@ function AppRoutes() {
           <Route path="friends" element={<Friends />} />
           <Route path="social" element={<Social />} />
           <Route path="notifications" element={<Notifications />} />
+          <Route path="teacher/apply" element={<TeacherApply />} />
         </Route>
 
         <Route element={<TeacherLayout />}>

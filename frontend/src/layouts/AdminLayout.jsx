@@ -68,6 +68,9 @@ export default function AdminLayout() {
           <NavLink to="/admin/users" className="admin-nav__link">
             <span className="admin-nav__ico" aria-hidden="true">◇</span> Users
           </NavLink>
+          <NavLink to="/admin/teacher-applications" className="admin-nav__link">
+            <span className="admin-nav__ico" aria-hidden="true">◈</span> Teacher requests
+          </NavLink>
           <NavLink to="/admin/audit" className="admin-nav__link">
             <span className="admin-nav__ico" aria-hidden="true">≡</span> Audit log
           </NavLink>

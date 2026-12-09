@@ -331,5 +331,93 @@
     "retentionExpired": "Retención ZIP · caducado",
     "retentionExpires": "Retención ZIP · caduca en {{time}}",
     "expiredTitle": "Fuera del periodo de retención del ZIP configurado"
+  },
+  "apply": {
+    "metaTitle": "Solicitud de profesor",
+    "metaDescription": "Solicita el rol de profesor en API Arena.",
+    "eyebrow": "// Para profesores",
+    "titleBefore": "Solicitud de",
+    "titleEm": "profesor",
+    "home": "Inicio",
+    "guide": "Para profesores",
+    "breadcrumb": "Migas de pan",
+    "backToGuide": "Volver a la guía",
+    "loading": "Cargando…",
+    "loadError": "No hemos podido cargar tu solicitud. Inténtalo de nuevo en un momento.",
+    "summary": "Usa este formulario con tu cuenta de API Arena. Una persona revisa cada solicitud. La aprobación no es automática.",
+    "missing": {
+      "heading": "Antes de solicitarlo",
+      "lead": "Tu cuenta necesita esto primero:",
+      "email": "Verifica el email de tu cuenta.",
+      "emailLink": "Verificar email",
+      "twoFactor": "Activa la verificación en dos pasos con una app de autenticación o por email.",
+      "twoFactorLink": "Abrir la seguridad de la cuenta",
+      "done": "Hecho"
+    },
+    "role": {
+      "teacher": "Tu cuenta ya tiene el rol de profesor.",
+      "teacherLink": "Abrir el área de profesor",
+      "admin": "Las cuentas de administrador no usan este formulario."
+    },
+    "form": {
+      "heading": "Tu solicitud",
+      "lead": "Enviamos un código al email institucional antes de que puedas mandar la solicitud.",
+      "institution": "Centro, universidad u organización",
+      "institutionalEmail": "Email institucional",
+      "institutionalEmailHelp": "La dirección del sitio donde das clase. Enviamos el código aquí.",
+      "personalEmail": "Email personal",
+      "personalEmailHelp": "Un buzón que controlas fuera de esa organización.",
+      "subject": "Qué enseñas",
+      "message": "Mensaje para la revisión",
+      "optional": "opcional",
+      "sendCode": "Enviar código",
+      "sending": "Enviando…",
+      "sameEmails": "Usa un email personal distinto del institucional."
+    },
+    "code": {
+      "heading": "Confirma el email institucional",
+      "lead": "Hemos enviado un código de 6 dígitos a {{email}}. Caduca en 10 minutos y solo sirve una vez.",
+      "label": "Código",
+      "submit": "Enviar solicitud",
+      "submitting": "Enviando…",
+      "resend": "Enviar otro código",
+      "resent": "Hemos enviado un código nuevo.",
+      "back": "Cambiar datos"
+    },
+    "pending": {
+      "heading": "Solicitud enviada",
+      "lead": "Una persona la revisará. Te escribiremos y te avisaremos aquí cuando haya una decisión.",
+      "submittedAt": "Enviada"
+    },
+    "approved": {
+      "heading": "Solicitud aprobada",
+      "lead": "Tu cuenta tiene el rol de profesor. Abre el área de profesor para crear grupos, escribir retos y revisar entregas."
+    },
+    "rejected": {
+      "heading": "Solicitud no aprobada",
+      "lead": "Tu cuenta sigue igual. Lee el motivo y, si quieres, envía una solicitud nueva.",
+      "reason": "Motivo",
+      "applyAgain": "Enviar otra solicitud"
+    },
+    "fields": {
+      "institution": "Centro",
+      "institutionalEmail": "Email institucional",
+      "personalEmail": "Email personal",
+      "subject": "Qué enseñas",
+      "message": "Mensaje"
+    },
+    "errors": {
+      "TEACHER_APPLY_CODE_INVALID": "Ese código no es válido.",
+      "TEACHER_APPLY_CODE_EXPIRED": "Ese código ha caducado. Envía otro código.",
+      "TEACHER_APPLY_CODE_REUSED": "Ese código ya se ha usado. Envía otro código.",
+      "TEACHER_APPLY_CODE_ATTEMPTS": "Demasiados intentos. Envía otro código.",
+      "TEACHER_APPLY_CODE_RATE_LIMIT": "Espera un minuto antes de pedir otro código.",
+      "TEACHER_APPLY_SAME_EMAILS": "Usa un email personal distinto del institucional.",
+      "TEACHER_APPLY_PENDING_EXISTS": "Ya tienes una solicitud pendiente de revisión.",
+      "TEACHER_APPLY_EMAIL_UNVERIFIED": "Verifica primero el email de tu cuenta.",
+      "TEACHER_APPLY_2FA_REQUIRED": "Activa primero la verificación en dos pasos.",
+      "TEACHER_APPLY_NOT_STUDENT": "Solo las cuentas de alumno pueden solicitar el rol de profesor.",
+      "generic": "Algo ha fallado. Inténtalo de nuevo."
+    }
   }
 }

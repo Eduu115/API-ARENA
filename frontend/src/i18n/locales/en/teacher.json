@@ -331,5 +331,93 @@
     "retentionExpired": "ZIP retention · expired",
     "retentionExpires": "ZIP retention · expires in {{time}}",
     "expiredTitle": "Past the configured ZIP retention window"
+  },
+  "apply": {
+    "metaTitle": "Teacher request",
+    "metaDescription": "Request the teacher role on API Arena.",
+    "eyebrow": "// For teachers",
+    "titleBefore": "Teacher",
+    "titleEm": "request",
+    "home": "Home",
+    "guide": "For teachers",
+    "breadcrumb": "Breadcrumb",
+    "backToGuide": "Back to the guide",
+    "loading": "Loading…",
+    "loadError": "Could not load your request. Try again in a moment.",
+    "summary": "Use this form with your API Arena account. A person reviews each request. Approval is not automatic.",
+    "missing": {
+      "heading": "Before you apply",
+      "lead": "Your account needs these first:",
+      "email": "Verify your account email.",
+      "emailLink": "Verify email",
+      "twoFactor": "Turn on two-factor authentication with an authenticator app or by email.",
+      "twoFactorLink": "Open security settings",
+      "done": "Done"
+    },
+    "role": {
+      "teacher": "Your account already has the teacher role.",
+      "teacherLink": "Open the teacher area",
+      "admin": "Admin accounts do not use this form."
+    },
+    "form": {
+      "heading": "Your request",
+      "lead": "We send a code to the institutional email before you can send the request.",
+      "institution": "School, university, or organization",
+      "institutionalEmail": "Institutional email",
+      "institutionalEmailHelp": "The address at the place where you teach. We send the code here.",
+      "personalEmail": "Personal email",
+      "personalEmailHelp": "A mailbox you control outside that organization.",
+      "subject": "What you teach",
+      "message": "Message for the review",
+      "optional": "optional",
+      "sendCode": "Send code",
+      "sending": "Sending…",
+      "sameEmails": "Use a personal email that is different from the institutional one."
+    },
+    "code": {
+      "heading": "Confirm the institutional email",
+      "lead": "We sent a 6-digit code to {{email}}. It expires in 10 minutes and works once.",
+      "label": "Code",
+      "submit": "Send request",
+      "submitting": "Sending…",
+      "resend": "Send a new code",
+      "resent": "We sent a new code.",
+      "back": "Change details"
+    },
+    "pending": {
+      "heading": "Request sent",
+      "lead": "A person will review it. We will email you and notify you here when there is a decision.",
+      "submittedAt": "Sent"
+    },
+    "approved": {
+      "heading": "Request approved",
+      "lead": "Your account has the teacher role. Open the teacher area to create groups, write challenges, and review submissions."
+    },
+    "rejected": {
+      "heading": "Request not approved",
+      "lead": "Your account is unchanged. Read the reason, then send a new request if you want.",
+      "reason": "Reason",
+      "applyAgain": "Send a new request"
+    },
+    "fields": {
+      "institution": "Institution",
+      "institutionalEmail": "Institutional email",
+      "personalEmail": "Personal email",
+      "subject": "What you teach",
+      "message": "Message"
+    },
+    "errors": {
+      "TEACHER_APPLY_CODE_INVALID": "That code is not valid.",
+      "TEACHER_APPLY_CODE_EXPIRED": "That code has expired. Send a new code.",
+      "TEACHER_APPLY_CODE_REUSED": "That code was already used. Send a new code.",
+      "TEACHER_APPLY_CODE_ATTEMPTS": "Too many attempts. Send a new code.",
+      "TEACHER_APPLY_CODE_RATE_LIMIT": "Wait a minute before asking for another code.",
+      "TEACHER_APPLY_SAME_EMAILS": "Use a personal email that is different from the institutional one.",
+      "TEACHER_APPLY_PENDING_EXISTS": "You already have a request waiting for review.",
+      "TEACHER_APPLY_EMAIL_UNVERIFIED": "Verify your account email first.",
+      "TEACHER_APPLY_2FA_REQUIRED": "Turn on two-factor authentication first.",
+      "TEACHER_APPLY_NOT_STUDENT": "Only student accounts can request the teacher role.",
+      "generic": "Something went wrong. Try again."
+    }
   }
 }

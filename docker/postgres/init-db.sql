@@ -219,6 +219,67 @@ CREATE TABLE IF NOT EXISTS teacher_group_members (
 );
 
 -- ===========================================
+-- Tabla: teacher_applications (solicitudes de rol TEACHER) + códigos del email institucional
+-- Misma DDL que create-teacher-applications.sql.
+-- ===========================================
+CREATE TABLE IF NOT EXISTS teacher_applications (
+    id                              BIGSERIAL    PRIMARY KEY,
+    user_id                         BIGINT       NOT NULL,
+    status                          VARCHAR(16)  NOT NULL DEFAULT 'PENDING',
+    institution_name                VARCHAR(150) NOT NULL,
+    institutional_email             VARCHAR(100) NOT NULL,
+    institutional_email_verified_at TIMESTAMP    NOT NULL,
+    personal_email                  VARCHAR(100) NOT NULL,
+    subject                         VARCHAR(150),
+    message                         VARCHAR(1000),
+    rejection_reason                VARCHAR(500),
+    reviewed_by_user_id             BIGINT,
+    reviewed_at                     TIMESTAMP,
+    created_at                      TIMESTAMP    NOT NULL DEFAULT NOW(),
+    updated_at                      TIMESTAMP    NOT NULL DEFAULT NOW(),
+    CONSTRAINT fk_teacher_applications_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_teacher_applications_reviewer
+        FOREIGN KEY (reviewed_by_user_id) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT ck_teacher_applications_status
+        CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+    CONSTRAINT ck_teacher_applications_reviewed
+        CHECK ((status = 'PENDING') = (reviewed_at IS NULL)),
+    CONSTRAINT ck_teacher_applications_rejection_reason
+        CHECK ((status = 'REJECTED') = (rejection_reason IS NOT NULL)),
+    CONSTRAINT ck_teacher_applications_distinct_emails
+        CHECK (lower(institutional_email) <> lower(personal_email))
+);
+
+-- One open application per user. Rejected or approved rows do not block a new one.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_teacher_applications_one_pending
+    ON teacher_applications (user_id) WHERE status = 'PENDING';
+
+CREATE INDEX IF NOT EXISTS idx_teacher_applications_user
+    ON teacher_applications (user_id, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_teacher_applications_status
+    ON teacher_applications (status, created_at);
+
+CREATE TABLE IF NOT EXISTS teacher_application_email_codes (
+    id          BIGSERIAL    PRIMARY KEY,
+    user_id     BIGINT       NOT NULL,
+    email       VARCHAR(100) NOT NULL,
+    code_hash   VARCHAR(255) NOT NULL,
+    expires_at  TIMESTAMP    NOT NULL,
+    attempts    INTEGER      NOT NULL DEFAULT 0,
+    consumed_at TIMESTAMP,
+    created_at  TIMESTAMP    NOT NULL DEFAULT NOW(),
+    CONSTRAINT fk_teacher_application_email_codes_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT ck_teacher_application_email_codes_attempts
+        CHECK (attempts >= 0)
+);
+
+CREATE INDEX IF NOT EXISTS idx_teacher_application_email_codes_user
+    ON teacher_application_email_codes (user_id, created_at DESC);
+
+-- ===========================================
 -- Tabla: friendships (social graph; pair stored with user_low_id < user_high_id)
 -- ===========================================
 CREATE TABLE IF NOT EXISTS friendships (

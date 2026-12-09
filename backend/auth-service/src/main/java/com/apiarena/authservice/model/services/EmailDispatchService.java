@@ -637,6 +637,139 @@ public class EmailDispatchService {
                 false));
     }
 
+    /**
+     * Code that verifies the institutional address on a teacher application. Sent to that address,
+     * not to the account email. The code is not put in the subject.
+     */
+    public void sendTeacherApplicationCodeEmail(String toEmail, String username, String code, String locale) {
+        if (resendKeyMissing()) {
+            log.warn("RESEND_API_KEY not set; teacher application code for {} code={}", toEmail, code);
+            return;
+        }
+        postResend(toEmail, composeTeacherApplicationCodeEmail(username, code, locale), null);
+    }
+
+    RenderedEmail composeTeacherApplicationCodeEmail(String username, String code, String locale) {
+        boolean es = spanish(locale);
+        String rawName = displayName(username, es ? "hola" : "there");
+        String safeCode = esc(code == null ? "" : code);
+        String intro = es
+                ? "Usa este código en el formulario de solicitud de profesor para confirmar esta dirección institucional."
+                : "Use this code on the teacher request form to confirm this institutional address.";
+        String expiry = es
+                ? "Caduca en 10 minutos y solo sirve una vez."
+                : "It expires in 10 minutes and works once.";
+        return layout(new EmailLayout(
+                es ? "Confirma tu email institucional" : "Confirm your institutional email",
+                locale,
+                intro,
+                es ? "Profesores" : "Teachers",
+                es ? "Código de verificación" : "Verification code",
+                p((es ? "Hola " : "Hi ") + esc(rawName) + ",") + p(esc(intro)) + codeBlock(safeCode) + mutedLine(expiry),
+                (es ? "Hola " : "Hi ") + rawName + ",\n\n" + intro + "\n\n" + (code == null ? "" : code) + "\n\n" + expiry,
+                null,
+                null,
+                es
+                        ? "Recibes este email porque alguien ha escrito esta dirección en una solicitud de profesor de API Arena. Si no has sido tú, ignóralo."
+                        : "You received this email because someone entered this address on an API Arena teacher request. If this was not you, ignore it.",
+                false));
+    }
+
+    /** Confirms a teacher application was received. Sent to the account email. */
+    public void sendTeacherApplicationReceivedEmail(String toEmail, String username, String institutionName, String locale) {
+        if (resendKeyMissing()) {
+            log.warn("RESEND_API_KEY not set; skip teacher application received email to {}", toEmail);
+            return;
+        }
+        postResend(toEmail, composeTeacherApplicationReceivedEmail(username, institutionName, locale), null);
+    }
+
+    RenderedEmail composeTeacherApplicationReceivedEmail(String username, String institutionName, String locale) {
+        boolean es = spanish(locale);
+        String rawName = displayName(username, es ? "hola" : "there");
+        String institution = institutionName == null ? "" : institutionName.trim();
+        String line1 = es
+                ? "Hemos recibido tu solicitud de profesor para " + institution + "."
+                : "We received your teacher request for " + institution + ".";
+        String line2 = es
+                ? "Una persona la revisará. La aprobación no es automática. Te escribiremos cuando haya una decisión."
+                : "A person will review it. Approval is not automatic. We will email you when there is a decision.";
+        return layout(new EmailLayout(
+                es ? "Hemos recibido tu solicitud de profesor" : "We received your teacher request",
+                locale,
+                line1,
+                es ? "Profesores" : "Teachers",
+                es ? "Solicitud recibida" : "Request received",
+                p((es ? "Hola " : "Hi ") + esc(rawName) + ",") + p(esc(line1)) + p(esc(line2)),
+                (es ? "Hola " : "Hi ") + rawName + ",\n\n" + line1 + "\n\n" + line2,
+                es ? "Ver la solicitud" : "View your request",
+                frontendLocalePath(locale, "/teacher/apply"),
+                es
+                        ? "Recibes este email porque has enviado una solicitud de profesor en API Arena."
+                        : "You received this email because you sent a teacher request on API Arena.",
+                false));
+    }
+
+    /** Approve or reject decision. {@code reason} is shown only on a rejection. */
+    public void sendTeacherApplicationDecisionEmail(String toEmail, String username, boolean approved,
+            String reason, String locale) {
+        if (resendKeyMissing()) {
+            log.warn("RESEND_API_KEY not set; skip teacher application decision email to {}", toEmail);
+            return;
+        }
+        postResend(toEmail, composeTeacherApplicationDecisionEmail(username, approved, reason, locale), null);
+    }
+
+    RenderedEmail composeTeacherApplicationDecisionEmail(String username, boolean approved, String reason, String locale) {
+        boolean es = spanish(locale);
+        String rawName = displayName(username, es ? "hola" : "there");
+        String hello = (es ? "Hola " : "Hi ");
+        String footer = es
+                ? "Recibes este email porque enviaste una solicitud de profesor en API Arena."
+                : "You received this email because you sent a teacher request on API Arena.";
+        if (approved) {
+            String line1 = es
+                    ? "Tu solicitud de profesor está aprobada. Tu cuenta ya tiene el rol de profesor."
+                    : "Your teacher request is approved. Your account now has the teacher role.";
+            String line2 = es
+                    ? "Abre el área de profesor para crear grupos, escribir retos y revisar entregas."
+                    : "Open the teacher area to create groups, write challenges, and review submissions.";
+            return layout(new EmailLayout(
+                    es ? "Tu solicitud de profesor está aprobada" : "Your teacher request is approved",
+                    locale,
+                    line1,
+                    es ? "Profesores" : "Teachers",
+                    es ? "Solicitud aprobada" : "Request approved",
+                    p(hello + esc(rawName) + ",") + p(esc(line1)) + p(esc(line2)),
+                    hello + rawName + ",\n\n" + line1 + "\n\n" + line2,
+                    es ? "Abrir el área de profesor" : "Open the teacher area",
+                    frontendLocalePath(locale, "/teacher"),
+                    footer,
+                    false));
+        }
+        String rawReason = reason == null ? "" : reason.trim();
+        String line1 = es
+                ? "Hemos revisado tu solicitud de profesor y no la hemos aprobado."
+                : "We reviewed your teacher request and did not approve it.";
+        String reasonLabel = es ? "Motivo: " : "Reason: ";
+        String line3 = es
+                ? "Tu cuenta sigue igual. Puedes enviar una solicitud nueva cuando quieras."
+                : "Your account is unchanged. You can send a new request at any time.";
+        return layout(new EmailLayout(
+                es ? "Tu solicitud de profesor no se ha aprobado" : "Your teacher request was not approved",
+                locale,
+                line1,
+                es ? "Profesores" : "Teachers",
+                es ? "Solicitud no aprobada" : "Request not approved",
+                p(hello + esc(rawName) + ",") + p(esc(line1)) + p("<strong>" + esc(reasonLabel) + "</strong>" + esc(rawReason))
+                        + p(esc(line3)),
+                hello + rawName + ",\n\n" + line1 + "\n\n" + reasonLabel + rawReason + "\n\n" + line3,
+                es ? "Enviar otra solicitud" : "Send a new request",
+                frontendLocalePath(locale, "/teacher/apply"),
+                footer,
+                false));
+    }
+
     private boolean resendKeyMissing() {
         String apiKey = emailProperties.getResendApiKey();
         return apiKey == null || apiKey.isBlank();

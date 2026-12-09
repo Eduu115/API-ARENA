@@ -16,6 +16,17 @@ export function notificationActionPath(notification) {
     const path = typeof raw === 'string' && raw.startsWith('/') ? raw : '/teachers';
     return localePath(loc, path);
   }
+  if (notification.type === 'TEACHER_APPLICATION_REVIEW_REQUESTED') {
+    // Admin console lives outside the locale tree.
+    const id = notification.metadata?.applicationId;
+    return id != null ? `/admin/teacher-applications/${id}` : '/admin/teacher-applications';
+  }
+  if (notification.type === 'TEACHER_APPLICATION_APPROVED') {
+    return localePath(loc, '/teacher');
+  }
+  if (notification.type?.startsWith('TEACHER_APPLICATION_')) {
+    return localePath(loc, '/teacher/apply');
+  }
   if (notification.type === 'ACHIEVEMENT_UNLOCKED') {
     return localePath(loc, '/perfil/achievements');
   }
@@ -41,6 +52,15 @@ export function notificationActionLabel(notification) {
   if (!notification) return t('actions.open');
   if (notification.type === 'TEACHER_APPLY') {
     return t('actions.becomeTeacher');
+  }
+  if (notification.type === 'TEACHER_APPLICATION_REVIEW_REQUESTED') {
+    return t('actions.reviewTeacherRequest');
+  }
+  if (notification.type === 'TEACHER_APPLICATION_APPROVED') {
+    return t('actions.openTeacherArea');
+  }
+  if (notification.type?.startsWith('TEACHER_APPLICATION_')) {
+    return t('actions.viewTeacherRequest');
   }
   if (notification.type === 'ACHIEVEMENT_UNLOCKED') {
     return t('actions.seeMore');

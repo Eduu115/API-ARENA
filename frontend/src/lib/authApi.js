@@ -524,6 +524,27 @@ export async function disableMyEmail2fa(code) {
     });
 }
 
+/** Teacher request: prerequisites plus the latest request (or null). */
+export async function getMyTeacherApplication() {
+    return request("/api/auth/me/teacher-application", { method: "GET" });
+}
+
+/** Email a 6-digit code to the institutional address. */
+export async function sendTeacherApplicationCode(institutionalEmail) {
+    return request("/api/auth/me/teacher-application/email-code", {
+        method: "POST",
+        body: JSON.stringify({ institutionalEmail }),
+    });
+}
+
+/** Submit the request with the code sent to the institutional address. */
+export async function submitTeacherApplication(payload) {
+    return request("/api/auth/me/teacher-application", {
+        method: "POST",
+        body: JSON.stringify(payload),
+    });
+}
+
 
 
 

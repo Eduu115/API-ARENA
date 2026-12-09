@@ -14,6 +14,10 @@ English HTML samples of the shared layout in `EmailDispatchService`. Open a file
 | `notification-mirror.html` | IMPORTANT notification mirror |
 | `admin-password-changed.html` | Administrator changed the password |
 | `two-factor-code.html` | Email two-factor code |
+| `teacher-application-code.html` | Code that verifies the institutional email on a teacher request |
+| `teacher-application-received.html` | Teacher request received |
+| `teacher-application-approved.html` | Teacher request approved |
+| `teacher-application-rejected.html` | Teacher request not approved, with the reason |
 
 Samples use `https://apiarena.net` and the token `preview-token`. They are not live credentials.
 
