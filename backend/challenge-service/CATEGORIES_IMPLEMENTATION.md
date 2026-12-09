@@ -192,7 +192,7 @@ CREATE TABLE categories (
 
 ### PUT `/api/categories/{id}`
 **Descripción:** Actualizar categoría  
-**Auth:** TEACHER/ADMIN  
+**Auth:** ADMIN (las categorías son globales: las comparten todos los challenges)  
 
 ### DELETE `/api/categories/{id}`
 **Descripción:** Eliminar categoría (solo si no tiene challenges)  
@@ -289,7 +289,7 @@ GET http://localhost:8082/api/challenges?category=REST API Design
 ## Beneficios de Esta Implementación
 
 ### 1. **Gestión Dinámica**
-- TEACHER puede crear/editar categorías sin tocar código
+- TEACHER puede crear categorías sin tocar código; editarlas es solo de ADMIN
 - Añadir nuevas categorías no requiere deployment
 
 ### 2. **Metadata Rica**

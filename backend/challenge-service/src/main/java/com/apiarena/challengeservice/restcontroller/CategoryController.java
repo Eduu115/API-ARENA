@@ -73,9 +73,9 @@ public class CategoryController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Update category", description = "Update an existing category (TEACHER/ADMIN only)")
+    @Operation(summary = "Update category", description = "Update an existing category (ADMIN only)")
     public ResponseEntity<CategoryDTO> updateCategory(
             @PathVariable Long id,
             @Valid @RequestBody UpdateCategoryRequest request
