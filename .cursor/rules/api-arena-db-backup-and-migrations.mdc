@@ -33,7 +33,9 @@ no se ejecuta. Sin excepciones.
   entrega que crea su sustituta. El `DROP` va en una entrega posterior, con un backup nuevo y la verificación hecha.
 - Prohibido `TRUNCATE`, `DROP TABLE`/`DROP COLUMN` con datos, y `UPDATE`/`DELETE` sin `WHERE`, salvo
   petición explícita del mantenedor y con backup verificado.
-- Código primero, datos después.
+- Código primero, datos después. Excepción: una tabla que mapea un servicio con `ddl-auto=validate`
+  (hoy challenge-service) se crea **antes** del merge. El deploy lo comprueba con
+  `scripts/check-schema-before-deploy.sh` y se para sin tocar los contenedores si falta.
 - Mismo cambio reflejado en `init-db.sql`.
 - Los agentes de IA **no ejecutan** migraciones contra producción: las preparan, las ensayan sobre la
   copia y documentan los comandos. La ejecución real la lanza el mantenedor.
