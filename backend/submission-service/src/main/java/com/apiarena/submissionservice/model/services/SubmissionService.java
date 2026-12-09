@@ -927,7 +927,7 @@ public class SubmissionService implements ISubmissionService {
                 .orElseThrow(() -> new IllegalArgumentException("Submission not found with id: " + id));
 
         if (!canAccessSubmission(submission, userId, isAdmin, isTeacher)) {
-            throw new SecurityException("You are not allowed to access this submission");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to access this submission");
         }
 
         return buildSubmissionDto(submission, userId, isAdmin, isTeacher);
@@ -939,7 +939,7 @@ public class SubmissionService implements ISubmissionService {
                 .orElseThrow(() -> new IllegalArgumentException("Submission not found with id: " + id));
 
         if (!canAccessSubmission(submission, userId, isAdmin, isTeacher)) {
-            throw new SecurityException("You are not allowed to access this submission");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to access this submission");
         }
 
         return new LogsResponse(submission.getBuildLogs(), submission.getTestLogs());
@@ -950,7 +950,7 @@ public class SubmissionService implements ISubmissionService {
         Submission submission = submissionRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Submission not found with id: " + id));
         if (!canAccessSubmission(submission, userId, isAdmin, isTeacher)) {
-            throw new SecurityException("You are not allowed to access this submission");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to access this submission");
         }
         List<ReplayEvent> events = replayEventRepository.findBySubmissionIdOrderByOccurredAtAscIdAsc(id);
         if (!events.isEmpty()) {
@@ -1279,7 +1279,7 @@ public class SubmissionService implements ISubmissionService {
                 .orElseThrow(() -> new IllegalArgumentException("Submission not found with id: " + id));
 
         if (!canAccessSubmission(submission, userId, isAdmin, isTeacher)) {
-            throw new SecurityException("You are not allowed to download this submission");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to download this submission");
         }
 
         if (submission.getZipFilePath() == null || submission.getZipFilePath().isBlank()) {
@@ -1315,7 +1315,7 @@ public class SubmissionService implements ISubmissionService {
                 .orElseThrow(() -> new IllegalArgumentException("Submission not found with id: " + id));
 
         if (!canAccessSubmission(submission, userId, isAdmin, isTeacher)) {
-            throw new SecurityException("You are not allowed to delete this submission");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to delete this submission");
         }
 
         statusCacheService.evictStatus(id);
