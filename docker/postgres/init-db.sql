@@ -425,6 +425,22 @@ CREATE INDEX IF NOT EXISTS idx_teacher_groups_co_teacher_id ON teacher_groups(co
 CREATE INDEX IF NOT EXISTS idx_teacher_group_members_group_id ON teacher_group_members(group_id);
 CREATE INDEX IF NOT EXISTS idx_teacher_group_members_user_id ON teacher_group_members(user_id);
 
+-- B01 hot-path indexes (create-hot-path-indexes.sql applies them concurrently on a live DB).
+CREATE INDEX IF NOT EXISTS idx_submissions_user_created ON submissions(user_id, created_at DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_submissions_user_challenge_created ON submissions(user_id, challenge_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_submissions_challenge_status_completed ON submissions(challenge_id, status, completed_at DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_submissions_zip_retention ON submissions(created_at) WHERE zip_file_path IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_submissions_best_completed ON submissions(user_id, challenge_id, total_score DESC) WHERE status = 'COMPLETED';
+CREATE INDEX IF NOT EXISTS idx_challenges_active_created ON challenges(created_at DESC) WHERE is_active = TRUE;
+CREATE INDEX IF NOT EXISTS idx_challenges_active_difficulty ON challenges(difficulty, id) WHERE is_active = TRUE;
+CREATE INDEX IF NOT EXISTS idx_challenges_active_category ON challenges(category_id, id) WHERE is_active = TRUE;
+CREATE INDEX IF NOT EXISTS idx_challenges_active_featured ON challenges(id) WHERE is_active = TRUE AND featured = TRUE;
+CREATE INDEX IF NOT EXISTS idx_challenges_author_created ON challenges(created_by, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_leaderboard_challenge_score ON leaderboard_entries(challenge_id, score DESC, completion_time_seconds ASC NULLS LAST);
+CREATE INDEX IF NOT EXISTS idx_leaderboard_user_score ON leaderboard_entries(user_id, score DESC);
+CREATE INDEX IF NOT EXISTS idx_users_student_elo ON users(rating DESC, experience_points DESC, id) WHERE role = 'STUDENT' AND is_active = TRUE;
+CREATE INDEX IF NOT EXISTS idx_users_student_level ON users(level DESC, experience_points DESC, id) WHERE role = 'STUDENT' AND is_active = TRUE;
+
 -- ===========================================
 -- Seed: categorias
 -- ===========================================
@@ -895,6 +911,8 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 
 CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_unread ON notifications(user_id, created_at DESC) WHERE read_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_notifications_user_importance ON notifications(user_id, importance, created_at DESC);
 
 -- ===========================================
 -- Table: docs_feedback (student docs usefulness votes)
@@ -928,6 +946,7 @@ CREATE TABLE IF NOT EXISTS product_events (
 CREATE INDEX IF NOT EXISTS idx_product_events_time ON product_events(occurred_at);
 CREATE INDEX IF NOT EXISTS idx_product_events_name ON product_events(event_name);
 CREATE INDEX IF NOT EXISTS idx_product_events_source ON product_events(source);
+CREATE INDEX IF NOT EXISTS idx_product_events_user_time ON product_events(user_id, occurred_at DESC) WHERE user_id IS NOT NULL;
 
 -- ===========================================
 -- Achievements (auth-service; seeded at runtime if empty)
