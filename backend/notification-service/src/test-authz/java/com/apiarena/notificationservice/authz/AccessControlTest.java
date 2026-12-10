@@ -1,11 +1,13 @@
 package com.apiarena.notificationservice.authz;
 
+import io.github.eduu115.authzsnapshot.core.model.Severity;
 import io.github.eduu115.authzsnapshot.junit.AuthzReport;
 import io.github.eduu115.authzsnapshot.junit.slice.AuthzSnapshotTest;
 import org.junit.jupiter.api.Test;
 
 /**
- * Who can call each endpoint, checked against authz-snapshot.md. The slice starts only the web and security layers and
+ * Who can call each endpoint, checked against authz-snapshot.md, and no warning that authz-baseline.json does not
+ * accept. The slice starts only the web and security layers and
  * mocks everything else. Every infrastructure address of this service points at a closed port, so even a missed
  * connection attempt cannot reach a real database, broker or service.
  */
@@ -23,5 +25,6 @@ class AccessControlTest {
     @Test
     void accessMatrixIsReviewed(AuthzReport report) {
         report.assertMatchesSnapshot();
+        report.assertNoFindings(Severity.WARNING);
     }
 }

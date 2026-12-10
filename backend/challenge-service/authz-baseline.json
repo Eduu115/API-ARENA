@@ -1,0 +1,37 @@
+{
+  "formatVersion": 1,
+  "accepted": [
+    {
+      "finding": "AZ001 DELETE /api/challenges/{id}",
+      "justification": "Author or ADMIN only, checked in ChallengeService (#131)."
+    },
+    {
+      "finding": "AZ001 PUT /api/challenges/{id}",
+      "justification": "Author or ADMIN only, checked in ChallengeService (#131)."
+    },
+    {
+      "finding": "AZ005 c1#10 /v3/api-docs/**",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#11 /swagger-ui.html",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#14 /actuator/prometheus",
+      "justification": "Kept for when this actuator endpoint is exposed (management.endpoints.web.exposure)."
+    },
+    {
+      "finding": "AZ005 c1#6 /api/challenges/featured",
+      "justification": "Shadowed by an earlier permitAll rule with the same effect; harmless, kept on purpose."
+    },
+    {
+      "finding": "AZ005 c1#7 /api/challenges/categories",
+      "justification": "Shadowed by an earlier permitAll rule with the same effect; harmless, kept on purpose."
+    },
+    {
+      "finding": "AZ005 c1#9 /swagger-ui/**",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    }
+  ]
+}
