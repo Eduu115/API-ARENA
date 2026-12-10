@@ -90,23 +90,23 @@
       "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
     },
     {
-      "finding": "AZ005 c1#21 /actuator/info",
+      "finding": "AZ005 /actuator/info",
       "justification": "Kept for when this actuator endpoint is exposed (management.endpoints.web.exposure)."
     },
     {
-      "finding": "AZ005 c1#22 /actuator/prometheus",
+      "finding": "AZ005 /actuator/prometheus",
       "justification": "Kept for when this actuator endpoint is exposed (management.endpoints.web.exposure)."
     },
     {
-      "finding": "AZ005 c1#23 /swagger-ui/**",
+      "finding": "AZ005 /swagger-ui.html",
       "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
     },
     {
-      "finding": "AZ005 c1#24 /v3/api-docs/**",
+      "finding": "AZ005 /swagger-ui/**",
       "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
     },
     {
-      "finding": "AZ005 c1#25 /swagger-ui.html",
+      "finding": "AZ005 /v3/api-docs/**",
       "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
     }
   ]
