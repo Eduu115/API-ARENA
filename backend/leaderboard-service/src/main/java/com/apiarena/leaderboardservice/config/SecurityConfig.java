@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -31,6 +32,9 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(auth -> auth
+                    // Scores arrive through Kafka (SubmissionCompletedConsumer), never over HTTP. Without this rule
+                    // anyone could POST an arbitrary score for any user through the public permitAll below.
+                    .requestMatchers(HttpMethod.POST, "/api/leaderboard/submit").denyAll()
                     .requestMatchers(
                             "/api/leaderboard/**",
                             "/swagger-ui/**",
