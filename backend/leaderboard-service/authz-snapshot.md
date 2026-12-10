@@ -9,12 +9,12 @@ Legend: ✓ allowed · ✗ denied · ? depends on arguments or identity · ! nee
 
 | Method | Path | Handler | anon | auth | Why |
 |---|---|---|---|---|---|
-| GET | /actuator | actuator:links | ✗ | ✓ | http c1#9 authenticated |
-| GET | /actuator/health | actuator:health | ✓ | ✓ | http c1#5 permitAll |
-| GET | /actuator/health/** | actuator:health | ✗ | ✓ | http c1#9 authenticated |
-| GET | /actuator/info | actuator:info | ✓ | ✓ | http c1#6 permitAll |
-| GET | /api/leaderboard/challenge/{challengeId} | LeaderboardController#getChallengeLeaderboard | ✓ | ✓ | http c1#1 permitAll |
-| GET | /api/leaderboard/challenge/{challengeId}/user/{userId} | LeaderboardController#getUserPosition | ✓ | ✓ | http c1#1 permitAll |
-| GET | /api/leaderboard/global | LeaderboardController#getGlobalLeaderboard | ✓ | ✓ | http c1#1 permitAll |
-| GET | /api/leaderboard/global/user/{userId} | LeaderboardController#getGlobalUserRank | ✓ | ✓ | http c1#1 permitAll |
-| POST | /api/leaderboard/submit | LeaderboardController#submitScore | ✓ | ✓ | http c1#1 permitAll |
+| GET | /actuator | actuator:links | ✗ | ✓ | http c1#10 authenticated |
+| GET | /actuator/health | actuator:health | ✓ | ✓ | http c1#6 permitAll |
+| GET | /actuator/health/** | actuator:health | ✗ | ✓ | http c1#10 authenticated |
+| GET | /actuator/info | actuator:info | ✓ | ✓ | http c1#7 permitAll |
+| GET | /api/leaderboard/challenge/{challengeId} | LeaderboardController#getChallengeLeaderboard | ✓ | ✓ | http c1#2 permitAll |
+| GET | /api/leaderboard/challenge/{challengeId}/user/{userId} | LeaderboardController#getUserPosition | ✓ | ✓ | http c1#2 permitAll |
+| GET | /api/leaderboard/global | LeaderboardController#getGlobalLeaderboard | ✓ | ✓ | http c1#2 permitAll |
+| GET | /api/leaderboard/global/user/{userId} | LeaderboardController#getGlobalUserRank | ✓ | ✓ | http c1#2 permitAll |
+| POST | /api/leaderboard/submit | LeaderboardController#submitScore | ✗ | ✗ | http c1#1 denyAll |
