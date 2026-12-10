@@ -1,0 +1,113 @@
+{
+  "formatVersion": 1,
+  "accepted": [
+    {
+      "finding": "AZ001 DELETE /api/friends/request/{friendshipId}",
+      "justification": "Only a member of the friendship can act on it (FriendService accept/rejectOrCancel/unfriend). Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 DELETE /api/friends/{peerUserId}",
+      "justification": "Only a member of the friendship can act on it (FriendService accept/rejectOrCancel/unfriend). Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 DELETE /api/groups/{id}",
+      "justification": "Ownership checked in TeacherGroupService (canAccessGroup/isPrimaryTeacher, 403). Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 DELETE /api/groups/{id}/members/{userId}",
+      "justification": "Ownership checked in TeacherGroupService (canAccessGroup/isPrimaryTeacher, 403). Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 POST /api/friends/request/{friendshipId}/accept",
+      "justification": "Only a member of the friendship can act on it (FriendService accept/rejectOrCancel/unfriend). Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 POST /api/groups/{id}/members",
+      "justification": "Ownership checked in TeacherGroupService (canAccessGroup/isPrimaryTeacher, 403). Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 PUT /api/groups/{id}",
+      "justification": "Ownership checked in TeacherGroupService (canAccessGroup/isPrimaryTeacher, 403). Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 PUT /api/groups/{id}/co-teacher",
+      "justification": "Ownership checked in TeacherGroupService (canAccessGroup/isPrimaryTeacher, 403). Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ002 POST /api/auth/2fa/email/send",
+      "justification": "Public authentication flow by design; abuse is limited by PublicRateLimitFilter."
+    },
+    {
+      "finding": "AZ002 POST /api/auth/2fa/email/verify",
+      "justification": "Public authentication flow by design; abuse is limited by PublicRateLimitFilter."
+    },
+    {
+      "finding": "AZ002 POST /api/auth/admin/2fa/enroll",
+      "justification": "Public authentication flow by design; abuse is limited by PublicRateLimitFilter."
+    },
+    {
+      "finding": "AZ002 POST /api/auth/admin/2fa/verify",
+      "justification": "Public authentication flow by design; abuse is limited by PublicRateLimitFilter."
+    },
+    {
+      "finding": "AZ002 POST /api/auth/forgot-password",
+      "justification": "Public authentication flow by design; abuse is limited by PublicRateLimitFilter."
+    },
+    {
+      "finding": "AZ002 POST /api/auth/login",
+      "justification": "Public authentication flow by design; abuse is limited by PublicRateLimitFilter."
+    },
+    {
+      "finding": "AZ002 POST /api/auth/refresh",
+      "justification": "Public authentication flow by design; abuse is limited by PublicRateLimitFilter."
+    },
+    {
+      "finding": "AZ002 POST /api/auth/register",
+      "justification": "Public authentication flow by design; abuse is limited by PublicRateLimitFilter."
+    },
+    {
+      "finding": "AZ002 POST /api/auth/resend-verification",
+      "justification": "Public authentication flow by design; abuse is limited by PublicRateLimitFilter."
+    },
+    {
+      "finding": "AZ002 POST /api/auth/reset-password",
+      "justification": "Public authentication flow by design; abuse is limited by PublicRateLimitFilter."
+    },
+    {
+      "finding": "AZ002 POST /internal/challenges/new-published",
+      "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
+    },
+    {
+      "finding": "AZ002 POST /internal/users/{id}/development-time",
+      "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
+    },
+    {
+      "finding": "AZ002 POST /internal/users/{id}/notification-email",
+      "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
+    },
+    {
+      "finding": "AZ002 POST /internal/users/{id}/reward",
+      "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
+    },
+    {
+      "finding": "AZ005 c1#21 /actuator/info",
+      "justification": "Kept for when this actuator endpoint is exposed (management.endpoints.web.exposure)."
+    },
+    {
+      "finding": "AZ005 c1#22 /actuator/prometheus",
+      "justification": "Kept for when this actuator endpoint is exposed (management.endpoints.web.exposure)."
+    },
+    {
+      "finding": "AZ005 c1#23 /swagger-ui/**",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#24 /v3/api-docs/**",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#25 /swagger-ui.html",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    }
+  ]
+}

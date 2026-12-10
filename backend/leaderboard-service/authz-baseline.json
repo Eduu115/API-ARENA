@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "accepted": [
+    {
+      "finding": "AZ005 c1#3 /swagger-ui/**",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#4 /v3/api-docs/**",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#5 /swagger-ui.html",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#8 /actuator/prometheus",
+      "justification": "Kept for when this actuator endpoint is exposed (management.endpoints.web.exposure)."
+    }
+  ]
+}

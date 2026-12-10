@@ -1,0 +1,53 @@
+{
+  "formatVersion": 1,
+  "accepted": [
+    {
+      "finding": "AZ001 DELETE /api/submissions/{id}",
+      "justification": "deleteSubmission allows only the owner, the teacher or an admin (403 otherwise). Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 DELETE /api/submissions/{id}/teacher/penalty/{penaltyId}",
+      "justification": "Teacher must own the challenge (isTeacherOwnerOfChallenge, 403) and may not act on own submissions. Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 POST /api/submissions/challenge/{challengeId}/abandon",
+      "justification": "recordAbandonedAttempt only writes for the caller's own user id. Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 POST /api/submissions/{id}/teacher/manual-scores",
+      "justification": "Teacher must own the challenge (isTeacherOwnerOfChallenge, 403) and may not act on own submissions. Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 POST /api/submissions/{id}/teacher/penalties/confirm",
+      "justification": "Teacher must own the challenge (isTeacherOwnerOfChallenge, 403) and may not act on own submissions. Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 POST /api/submissions/{id}/teacher/penalty",
+      "justification": "Teacher must own the challenge (isTeacherOwnerOfChallenge, 403) and may not act on own submissions. Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ001 PUT /api/submissions/{id}/teacher/submission-review",
+      "justification": "Teacher must own the challenge (isTeacherOwnerOfChallenge, 403) and may not act on own submissions. Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ002 DELETE /internal/users/{userId}/data",
+      "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
+    },
+    {
+      "finding": "AZ005 c1#1 /swagger-ui/**",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#2 /v3/api-docs/**",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#3 /swagger-ui.html",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#6 /actuator/prometheus",
+      "justification": "Kept for when this actuator endpoint is exposed (management.endpoints.web.exposure)."
+    }
+  ]
+}

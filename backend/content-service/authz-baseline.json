@@ -1,0 +1,9 @@
+{
+  "formatVersion": 1,
+  "accepted": [
+    {
+      "finding": "AZ005 c1#3 /actuator/prometheus",
+      "justification": "Kept for when this actuator endpoint is exposed (management.endpoints.web.exposure)."
+    }
+  ]
+}

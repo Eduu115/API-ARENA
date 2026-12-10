@@ -1,0 +1,53 @@
+{
+  "formatVersion": 1,
+  "accepted": [
+    {
+      "finding": "AZ001 PATCH /api/notifications/{id}/read",
+      "justification": "NotificationService.markRead rejects notifications of other users. Verified 2026-12-10."
+    },
+    {
+      "finding": "AZ002 POST /internal/notifications/achievement-unlocked",
+      "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
+    },
+    {
+      "finding": "AZ002 POST /internal/notifications/friend-post",
+      "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
+    },
+    {
+      "finding": "AZ002 POST /internal/notifications/new-challenge-published",
+      "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
+    },
+    {
+      "finding": "AZ002 POST /internal/notifications/teacher-application",
+      "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
+    },
+    {
+      "finding": "AZ002 POST /internal/notifications/teacher-submission-review",
+      "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
+    },
+    {
+      "finding": "AZ002 POST /internal/notifications/welcome",
+      "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
+    },
+    {
+      "finding": "AZ005 c1#1 /swagger-ui/**",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#2 /v3/api-docs/**",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#3 /swagger-ui.html",
+      "justification": "Kept for when springdoc is enabled (SPRINGDOC_ENABLED, off by default)."
+    },
+    {
+      "finding": "AZ005 c1#6 /actuator/prometheus",
+      "justification": "Kept for when this actuator endpoint is exposed (management.endpoints.web.exposure)."
+    },
+    {
+      "finding": "AZ005 c1#9 GET /ws/notifications",
+      "justification": "WebSocket handshake endpoint: not an MVC handler, so authz-snapshot 0.1 does not list it."
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "formatVersion": 1,
+  "accepted": [
+    {
+      "finding": "AZ002 POST /api/metrics/docs-feedback",
+      "justification": "Public documentation feedback form by design."
+    },
+    {
+      "finding": "AZ002 POST /api/metrics/events",
+      "justification": "Service-to-service endpoint: X-Internal-Token is checked in the controller (constant-time), which Spring Security does not see."
+    },
+    {
+      "finding": "AZ007 GET /actuator",
+      "justification": "metrics-service does not use Spring Security: admin endpoints check the JWT role in the controller (requireAdmin) and /events checks the internal token."
+    },
+    {
+      "finding": "AZ007 GET /actuator/health",
+      "justification": "metrics-service does not use Spring Security: admin endpoints check the JWT role in the controller (requireAdmin) and /events checks the internal token."
+    },
+    {
+      "finding": "AZ007 GET /actuator/health/**",
+      "justification": "metrics-service does not use Spring Security: admin endpoints check the JWT role in the controller (requireAdmin) and /events checks the internal token."
+    },
+    {
+      "finding": "AZ007 GET /actuator/info",
+      "justification": "metrics-service does not use Spring Security: admin endpoints check the JWT role in the controller (requireAdmin) and /events checks the internal token."
+    },
+    {
+      "finding": "AZ007 GET /api/metrics/bi/export",
+      "justification": "metrics-service does not use Spring Security: admin endpoints check the JWT role in the controller (requireAdmin) and /events checks the internal token."
+    },
+    {
+      "finding": "AZ007 GET /api/metrics/bi/summary",
+      "justification": "metrics-service does not use Spring Security: admin endpoints check the JWT role in the controller (requireAdmin) and /events checks the internal token."
+    },
+    {
+      "finding": "AZ007 GET /api/metrics/docs-feedback/summary",
+      "justification": "metrics-service does not use Spring Security: admin endpoints check the JWT role in the controller (requireAdmin) and /events checks the internal token."
+    },
+    {
+      "finding": "AZ007 GET /api/metrics/overview",
+      "justification": "metrics-service does not use Spring Security: admin endpoints check the JWT role in the controller (requireAdmin) and /events checks the internal token."
+    },
+    {
+      "finding": "AZ007 GET /api/metrics/submissions/daily",
+      "justification": "metrics-service does not use Spring Security: admin endpoints check the JWT role in the controller (requireAdmin) and /events checks the internal token."
+    },
+    {
+      "finding": "AZ007 POST /api/metrics/docs-feedback",
+      "justification": "metrics-service does not use Spring Security: admin endpoints check the JWT role in the controller (requireAdmin) and /events checks the internal token."
+    },
+    {
+      "finding": "AZ007 POST /api/metrics/events",
+      "justification": "metrics-service does not use Spring Security: admin endpoints check the JWT role in the controller (requireAdmin) and /events checks the internal token."
+    }
+  ]
+}
