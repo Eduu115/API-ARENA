@@ -82,4 +82,46 @@
 			</plugin>
 		</plugins>
 	</build>
+	<profiles>
+		<!--
+			Access matrix snapshot (authz-snapshot): who can call each endpoint, kept in authz-snapshot.md.
+			Off by default because the library is not on Maven Central yet. Run with: ./mvnw test -Pauthz-snapshot
+			Only AccessControlTest runs in this profile; it needs no database, Kafka or Redis.
+		-->
+		<profile>
+			<id>authz-snapshot</id>
+			<dependencies>
+				<dependency>
+					<groupId>io.github.eduu115</groupId>
+					<artifactId>authz-snapshot-junit</artifactId>
+					<version>0.1.0-SNAPSHOT</version>
+					<scope>test</scope>
+				</dependency>
+			</dependencies>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>build-helper-maven-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>add-authz-test-sources</id>
+								<phase>generate-test-sources</phase>
+								<goals><goal>add-test-source</goal></goals>
+								<configuration><sources><source>src/test-authz/java</source></sources></configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-surefire-plugin</artifactId>
+						<configuration>
+							<includes><include>**/AccessControlTest.java</include></includes>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+
 </project>
