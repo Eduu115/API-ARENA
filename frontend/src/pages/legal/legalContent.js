@@ -9,10 +9,8 @@
 
 export const CONTROLLER = {
   name: "Eduardo Serrano Trenado",
-  // NIF kept for internal records (RAT) only; not published on public legal pages,
-  // as the LSSI does not require an individual to publish their DNI.
-  nif: "47317646E",
-  address: "Paseo de Rinconete y Cortadillo, nº 3, portal 3, 1ºA, 28906 Getafe (Madrid, España)",
+  // No DNI or postal address here: everything in this object ships in the public JS bundle,
+  // and the platform has no economic activity. Contact goes through the emails below.
   email: "privacy@apiarena.net",
   legalEmail: "legal@apiarena.net",
   site: "https://apiarena.net",
@@ -38,7 +36,6 @@ export const LEGAL_DOCS = {
           {
             list: [
               `Responsable: ${C.name}`,
-              `Domicilio: ${C.address}`,
               `Correo de contacto: ${C.legalEmail}`,
               `Contexto: ${C.context}`,
             ],
@@ -91,7 +88,6 @@ export const LEGAL_DOCS = {
           {
             list: [
               `Responsable: ${C.name}`,
-              `Domicilio: ${C.address}`,
               `Correo para el ejercicio de derechos: ${C.email}`,
             ],
           },
