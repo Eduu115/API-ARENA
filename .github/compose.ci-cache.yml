@@ -1,0 +1,55 @@
+# CI-only override for the E2E smoke: keeps each image's build layers in the
+# GitHub Actions cache, so a nightly run only reaches Maven Central / npm when a
+# pom.xml or package-lock.json changed. A cold build pulls every service's
+# dependencies at once and Central answers 429.
+# One scope per service: a shared scope would let each image overwrite the last.
+# mode=max also stores the build stage, which holds the dependency layer.
+services:
+  auth-service:
+    build:
+      cache_from: ["type=gha,scope=auth-service"]
+      cache_to: ["type=gha,scope=auth-service,mode=max"]
+  challenge-service:
+    build:
+      cache_from: ["type=gha,scope=challenge-service"]
+      cache_to: ["type=gha,scope=challenge-service,mode=max"]
+  submission-service:
+    build:
+      cache_from: ["type=gha,scope=submission-service"]
+      cache_to: ["type=gha,scope=submission-service,mode=max"]
+  sandbox-service:
+    build:
+      cache_from: ["type=gha,scope=sandbox-service"]
+      cache_to: ["type=gha,scope=sandbox-service,mode=max"]
+  ai-review-service:
+    build:
+      cache_from: ["type=gha,scope=ai-review-service"]
+      cache_to: ["type=gha,scope=ai-review-service,mode=max"]
+  testing-service:
+    build:
+      cache_from: ["type=gha,scope=testing-service"]
+      cache_to: ["type=gha,scope=testing-service,mode=max"]
+  leaderboard-service:
+    build:
+      cache_from: ["type=gha,scope=leaderboard-service"]
+      cache_to: ["type=gha,scope=leaderboard-service,mode=max"]
+  notification-service:
+    build:
+      cache_from: ["type=gha,scope=notification-service"]
+      cache_to: ["type=gha,scope=notification-service,mode=max"]
+  social-service:
+    build:
+      cache_from: ["type=gha,scope=social-service"]
+      cache_to: ["type=gha,scope=social-service,mode=max"]
+  metrics-service:
+    build:
+      cache_from: ["type=gha,scope=metrics-service"]
+      cache_to: ["type=gha,scope=metrics-service,mode=max"]
+  content-service:
+    build:
+      cache_from: ["type=gha,scope=content-service"]
+      cache_to: ["type=gha,scope=content-service,mode=max"]
+  frontend:
+    build:
+      cache_from: ["type=gha,scope=frontend"]
+      cache_to: ["type=gha,scope=frontend,mode=max"]
