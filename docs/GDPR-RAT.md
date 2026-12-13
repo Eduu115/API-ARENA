@@ -14,8 +14,8 @@
 | Campo | Valor |
 |---|---|
 | Responsable | Eduardo Serrano Trenado |
-| NIF/DNI | 47317646E |
-| Domicilio | Paseo de Rinconete y Cortadillo, nº 3, portal 3, 1ºA, 28906 Getafe (Madrid, España) |
+| NIF/DNI | No figura en el repositorio, que es público. Lo guarda el responsable. |
+| Domicilio | No figura en el repositorio, que es público. Contacto por legal@ y privacy@apiarena.net. |
 | Contacto | privacy@apiarena.net / legal@apiarena.net |
 | Email (privacidad / derechos) | privacy@apiarena.net |
 | Email (legal) | legal@apiarena.net |
@@ -179,7 +179,7 @@ de Datos (AEPD)**, https://www.aepd.es.
 - [x] **Hosting**: on‑premise / autoalojado — sin encargado de hosting externo (sin DPA de hosting).
 - [ ] Conservar copia del **DPA de Resend** y verificar el marco de transferencia vigente.
 - [ ] Asegurar **HTTPS/TLS** y copias de seguridad cifradas en el servidor propio (medidas art. 32).
-- [ ] **Domicilio**: actualmente se publica el domicilio particular; valorar migrar a un **apartado de Correos** cuando sea viable para no exponer la dirección personal.
+- [x] **Domicilio**: ya no se publica. Sin actividad económica, el contacto es por correo (legal@ y privacy@apiarena.net).
 - [ ] Si se activa **analítica de cliente**, definir su plazo de conservación y reflejarlo aquí.
 - [ ] Si se activa **ai-review con Gemini**, documentar la transferencia y la base jurídica.
 - [ ] Revisión legal final del conjunto (textos legales + este RAT) antes de explotación real.
