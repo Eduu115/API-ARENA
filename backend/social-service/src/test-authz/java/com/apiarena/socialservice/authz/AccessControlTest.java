@@ -1,8 +1,8 @@
 package com.apiarena.socialservice.authz;
 
-import io.github.eduu115.authzsnapshot.core.model.Severity;
-import io.github.eduu115.authzsnapshot.junit.AuthzReport;
-import io.github.eduu115.authzsnapshot.junit.slice.AuthzSnapshotTest;
+import es.gubia.authzsnapshot.core.model.Severity;
+import es.gubia.authzsnapshot.junit.AuthzReport;
+import es.gubia.authzsnapshot.junit.slice.AuthzSnapshotTest;
 import org.junit.jupiter.api.Test;
 
 /**
