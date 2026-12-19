@@ -4,9 +4,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -61,90 +62,82 @@ public class AiReviewService {
         return reviewHeuristic(request);
     }
 
-    private AiReviewResponse reviewHeuristic(AiReviewRequest request) {
-        int overallScore = 680;
-        int performance = 70;
-        int aesthetics = 62;
-        int cleanliness = 68;
-        int structure = 70;
+    /** Technical rubric caps, mirrored from submission-service (correctness/performance/design). */
+    private static final int MAX_CORRECTNESS = 375;
+    private static final int MAX_PERFORMANCE = 375;
+    private static final int MAX_DESIGN = 250;
+    /** Below this fraction of a pillar's cap, the tip for that pillar is shown. */
+    private static final double TIP_THRESHOLD = 0.7;
+    private static final int MAX_LISTED_TESTS = 5;
+    /** submission-service writes one line per test: "[TEST] name => STATUS actualResult". */
+    private static final Pattern TEST_LINE = Pattern.compile("^\\[TEST\\] (.+?) => (\\S+)", Pattern.MULTILINE);
+
+    /**
+     * Advisory tips built only from the real test outcome and pillar scores: it never reads
+     * free text from the logs (a correct {"error": ...} body must not count against anyone)
+     * and it never scores (all numeric fields stay 0; the submission total ignores them).
+     */
+    AiReviewResponse reviewHeuristic(AiReviewRequest request) {
         List<String> strengths = new ArrayList<>();
         List<String> suggestions = new ArrayList<>();
-        Map<String, Object> diagnostics = new LinkedHashMap<>();
 
-        String buildLogs = safeLower(request.getBuildLogs());
-        String testLogs = safeLower(request.getTestLogs());
-        int endpointCount = request.getEndpoints() != null ? request.getEndpoints().size() : 0;
-
-        if (buildLogs.contains("error")) {
-            overallScore -= 220;
-            structure -= 20;
-            cleanliness -= 20;
-            suggestions.add("Fix build-time errors before submission.");
+        List<String> notPassed = new ArrayList<>();
+        int testCount = 0;
+        Matcher m = TEST_LINE.matcher(request.getTestLogs() != null ? request.getTestLogs() : "");
+        while (m.find()) {
+            testCount++;
+            if (!"PASSED".equalsIgnoreCase(m.group(2))) {
+                notPassed.add(m.group(1).trim());
+            }
         }
-        if (testLogs.contains("failed") || testLogs.contains("error")) {
-            overallScore -= 160;
-            performance -= 10;
-            structure -= 8;
-            suggestions.add("Address failing tests and unstable endpoints.");
-        } else {
-            overallScore += 60;
-            strengths.add("Execution logs show stable tests without failures.");
-        }
-        if (endpointCount >= 3) {
-            overallScore += 40;
-            structure += 6;
-            strengths.add("Endpoint coverage is broad enough for challenge scope.");
-        } else {
-            suggestions.add("Expand endpoint coverage and expose complete challenge contract.");
-        }
-        if (testLogs.contains("timeout")) {
-            overallScore -= 90;
-            performance -= 20;
-            suggestions.add("Reduce response latency and timeout failures.");
-        }
-        if (!testLogs.contains("validation")) {
-            cleanliness -= 8;
-            suggestions.add("Add stricter input validation and clear error responses.");
-        } else {
-            strengths.add("Validation behavior is visible in testing traces.");
-        }
-
-        overallScore = clamp(overallScore, 0, 1000);
-        performance = clamp(performance, 0, 100);
-        aesthetics = clamp(aesthetics, 0, 100);
-        cleanliness = clamp(cleanliness, 0, 100);
-        structure = clamp(structure, 0, 100);
-        int aiScore = clamp((int) Math.round((overallScore / 1000.0) * 200.0), 0, 200);
-
-        diagnostics.put("endpointCount", endpointCount);
-        diagnostics.put("buildErrorDetected", buildLogs.contains("error"));
-        diagnostics.put("testFailureDetected", testLogs.contains("failed") || testLogs.contains("error"));
-        diagnostics.put("technicalScore", safeInt(request.getTechnicalScore()));
-        diagnostics.put("providerConfigured", provider);
 
         String summary;
-        if (overallScore >= 850) {
-            summary = "Strong implementation quality with minor improvement opportunities.";
-        } else if (overallScore >= 650) {
-            summary = "Acceptable implementation quality with clear areas to improve.";
+        if (testCount == 0) {
+            summary = "No test results were available to build tips from.";
+        } else if (notPassed.isEmpty()) {
+            summary = "All " + testCount + " tests passed.";
+            strengths.add("Every test in the suite passed.");
         } else {
-            summary = "Implementation needs significant improvements in correctness and reliability.";
+            summary = notPassed.size() + " of " + testCount + " tests did not pass.";
+            List<String> shown = notPassed.subList(0, Math.min(MAX_LISTED_TESTS, notPassed.size()));
+            String more = notPassed.size() > shown.size() ? " (and " + (notPassed.size() - shown.size()) + " more)" : "";
+            suggestions.add("Start with the tests that did not pass: " + String.join(", ", shown) + more + ".");
         }
 
+        addPillarTip(request.getCorrectnessScore(), MAX_CORRECTNESS, testCount, strengths, suggestions,
+                "Functional behaviour matches the challenge contract.",
+                "Compare your responses with the challenge contract: required fields, values and status codes.");
+        addPillarTip(request.getPerformanceScore(), MAX_PERFORMANCE, testCount, strengths, suggestions,
+                "Endpoints respond fast under the performance tests.",
+                "Some endpoints respond slowly: look for repeated queries or heavy work done on every request.");
+        addPillarTip(request.getDesignScore(), MAX_DESIGN, testCount, strengths, suggestions,
+                "Responses follow the REST conventions the challenge asks for.",
+                "Check REST conventions: status codes per method (201 on create, 404 when missing) and the response shape the contract asks for.");
+
+        Map<String, Object> diagnostics = new LinkedHashMap<>();
+        diagnostics.put("testCount", testCount);
+        diagnostics.put("testsNotPassed", notPassed.size());
+        diagnostics.put("providerConfigured", provider);
+
         return AiReviewResponse.builder()
-                .aiScore(aiScore)
-                .score(aiScore)
-                .overallScore(overallScore)
-                .performanceScore(performance)
-                .aestheticsScore(aesthetics)
-                .cleanlinessScore(cleanliness)
-                .structureScore(structure)
                 .provider("heuristic")
                 .summary(summary)
                 .strengths(strengths)
                 .suggestions(suggestions)
                 .diagnostics(diagnostics)
                 .build();
+    }
+
+    private static void addPillarTip(Integer score, int max, int testCount, List<String> strengths,
+            List<String> suggestions, String strength, String suggestion) {
+        if (score == null || testCount == 0) {
+            return;
+        }
+        if (score >= max * TIP_THRESHOLD) {
+            strengths.add(strength);
+        } else {
+            suggestions.add(suggestion);
+        }
     }
 
     private AiReviewResponse reviewWithGemini(AiReviewRequest request) throws Exception {
@@ -332,9 +325,5 @@ public class AiReviewService {
         }
         merged.putAll(extra);
         return Collections.unmodifiableMap(merged);
-    }
-
-    private String safeLower(String raw) {
-        return raw != null ? raw.toLowerCase(Locale.ROOT) : "";
     }
 }

@@ -37,7 +37,6 @@ export default function TerminalWindow() {
   const lines = t('terminal.lines', { returnObjects: true });
   const scoreLabels = t('terminal.scoreItems', { returnObjects: true });
   const httpRows = TERMINAL_SCORE_DIMS.filter((r) => r.group === 'http');
-  const reviewRow = TERMINAL_SCORE_DIMS.find((r) => r.group === 'review');
 
   return (
     <div className="terminal-window">
@@ -66,15 +65,6 @@ export default function TerminalWindow() {
               label={Array.isArray(scoreLabels) ? scoreLabels[i] : row.labelKey}
             />
           ))}
-          <div className="score-panel-group-label score-panel-group-label--review">
-            {t('terminal.scoreReviewGroup')}
-          </div>
-          {reviewRow && (
-            <ScoreRow
-              {...reviewRow}
-              label={t('terminal.scoreReviewItem')}
-            />
-          )}
         </div>
 
         <div className="t-line" style={{ marginTop: '12px' }}>

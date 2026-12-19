@@ -26,7 +26,6 @@
   "caption": "Caption",
   "testsPassed": "{{passed}} passed · {{failed}} failed",
   "technical": "Technical {{score}}",
-  "ai": "AI {{score}}",
   "latency": "{{ms}} ms avg",
   "rps": "{{rps}} rps",
   "reactions": {

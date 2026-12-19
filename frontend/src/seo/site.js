@@ -129,8 +129,8 @@ export function siteNodes(locale = "en") {
   const loc = locale === "es" ? "es" : "en";
   const home = absoluteUrl(loc, "/");
   const description = loc === "es"
-    ? "API Arena es una plataforma competitiva y gratuita donde estudiantes y desarrolladores envían APIs Spring Boot reales en un ZIP. Un sandbox aislado las ejecuta y tests HTTP las puntúan sobre 1000: hasta 800 puntos técnicos y hasta 200 de revisión con IA."
-    : "API Arena is a free competitive platform where students and developers submit real Spring Boot APIs as a ZIP. An isolated sandbox runs them and HTTP tests score them out of 1000: up to 800 technical points and up to 200 from an AI review.";
+    ? "API Arena es una plataforma competitiva y gratuita donde estudiantes y desarrolladores envían APIs Spring Boot reales en un ZIP. Un sandbox aislado las ejecuta y tests HTTP las puntúan sobre 1000: corrección (375), rendimiento (375) y diseño REST (250), más consejos que no puntúan."
+    : "API Arena is a free competitive platform where students and developers submit real Spring Boot APIs as a ZIP. An isolated sandbox runs them and HTTP tests score them out of 1000: correctness (375), performance (375), and REST design (250), plus tips that are not scored.";
   return [
     {
       "@type": ["Organization", "EducationalOrganization"],

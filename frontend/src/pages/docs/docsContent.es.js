@@ -350,7 +350,7 @@ export const DOC_DOCUMENTS = [
         id: "pipeline",
         heading: "Qué hace el pipeline",
         paragraphs: [
-          "Tras la subida, la plataforma compila tu proyecto, ejecuta la API candidata y lanza tests HTTP automatizados contra ella. Las notas combinan señales funcionales, de rendimiento y diseño más un bloque de revisión asistida por IA.",
+          "Tras la subida, la plataforma compila tu proyecto, ejecuta la API candidata y lanza tests HTTP automatizados contra ella. Las notas combinan señales funcionales, de rendimiento y diseño, y la entrega recibe además consejos que no puntúan.",
           "Mantén la pestaña abierta hasta que termine el procesamiento — interrumpir durante la subida o el build inicial puede fallar la sesión y aun así consumir límites."
         ],
         bullets: [
@@ -455,7 +455,7 @@ export const DOC_DOCUMENTS = [
           title: "Flujo de cálculo ELO (simplificado)",
           steps: [
             { label: "Calcular expectativa", hint: "Nivel actual + contexto del challenge" },
-            { label: "Evaluar resultado real", hint: "Nota técnica + revisión IA" },
+            { label: "Evaluar resultado real", hint: "Nota técnica + consejos" },
             { label: "Comparar delta", hint: "Resultado - expectativa" },
             { label: "Aplicar ajuste", hint: "Delta positivo sube / delta negativo baja" }
           ]
@@ -528,22 +528,23 @@ export const DOC_DOCUMENTS = [
       },
       {
         id: "score-mixto",
-        heading: "Nota técnica + revisión IA",
+        heading: "Nota técnica + consejos",
         paragraphs: [
-          "La nota final de la entrega combina evaluación técnica y revisión asistida: 800 puntos técnicos + 200 puntos de revisión IA.",
-          "Mide tanto el cumplimiento funcional/rendimiento como la calidad de implementación."
+          "La nota final de la entrega sale entera de la evaluación técnica: 1000 puntos de tests HTTP (correctness 375, performance 375, design 250).",
+          "Además recibes consejos automáticos sobre la implementación; son orientativos y no afectan a la nota."
         ],
         bullets: [
-          "Correctness, performance y design definen el bloque técnico principal.",
-          "La revisión IA añade análisis cualitativo y recomendaciones.",
+          "Correctness, performance y design forman toda la nota.",
+          "Los consejos señalan puntos fuertes y qué mejorar, sin sumar ni restar puntos.",
           "Los mejores resultados equilibran fiabilidad técnica y limpieza de implementación."
         ],
         visual: {
           type: "score",
           title: "Distribución de nota para un ELO fuerte",
           items: [
-            { label: "Correctness + Performance + Design", value: 800, max: 1000, color: "cyan" },
-            { label: "AI Review", value: 200, max: 1000, color: "purple" }
+            { label: "Correctness", value: 375, max: 1000, color: "cyan" },
+            { label: "Performance", value: 375, max: 1000, color: "cyan" },
+            { label: "Design", value: 250, max: 1000, color: "purple" }
           ]
         }
       }

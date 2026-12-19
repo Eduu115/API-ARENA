@@ -358,7 +358,7 @@
 
 .sd-score-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 1px;
   background: var(--dim);
   border: 1px solid var(--dim);
@@ -667,7 +667,7 @@
   .sub-th:nth-child(5), .sub-row > :nth-child(5) { display: none; }
   .sd-hero-title { font-size: 28px; }
   .sd-total-score-val { font-size: 42px; }
-  .sd-score-grid { grid-template-columns: repeat(2, 1fr); }
+  .sd-score-grid { grid-template-columns: 1fr; }
   .sd-timeline { padding: 0; }
   .sd-ai-columns { grid-template-columns: 1fr; }
 }

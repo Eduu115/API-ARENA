@@ -60,8 +60,8 @@
     "viewEloDocs": "View ELO System",
     "belowExpected": "Below expected performance",
     "currentElo": "Current ELO:",
-    "aiTitle": "AI REVIEW",
-    "aiUnavailable": "AI feedback is not available for this submission yet.",
+    "aiTitle": "TIPS",
+    "aiUnavailable": "Tips are not available for this submission yet.",
     "backToChallenges": "BACK TO CHALLENGES",
     "viewDetails": "VIEW DETAILS",
     "publishToFeed": "Publish to feed",
@@ -145,8 +145,7 @@
     "score": {
       "correctness": "Correctness",
       "performance": "Performance",
-      "design": "Design",
-      "aiReview": "AI Review"
+      "design": "Design"
     },
     "perf": {
       "title": "⚡ Performance Metrics",
@@ -201,10 +200,9 @@
     },
     "manual": {
       "title": "Manual grading (group student)",
-      "correctness": "Correctness (0–300)",
-      "performance": "Performance (0–300)",
-      "design": "Design (0–200)",
-      "aiReview": "AI review (0–200)",
+      "correctness": "Correctness (0–375)",
+      "performance": "Performance (0–375)",
+      "design": "Design (0–250)",
       "save": "Save manual scores",
       "errSave": "Could not save manual scores"
     },
@@ -217,10 +215,9 @@
       "zoneCorrectness": "Correctness (note)",
       "zonePerformance": "Performance (note)",
       "zoneDesign": "Design (note)",
-      "zoneAi": "AI review (note)",
       "zonePlaceholder": "Short feedback for this scoring area",
       "summary": "Structured summary",
-      "summaryPlaceholder": "High-level summary (similar to AI review)",
+      "summaryPlaceholder": "High-level summary (similar to the tips)",
       "strengths": "Strengths (one per line)",
       "strengthsPlaceholder": "Bullet-style strengths",
       "suggestions": "Suggestions (one per line)",
@@ -237,11 +234,9 @@
       "errSave": "Could not save teacher review"
     },
     "ai": {
-      "title": "AI Review",
+      "title": "Tips",
       "provider": "Provider: {{name}}",
-      "score": "AI SCORE",
-      "scoreMax": "/ 200",
-      "noSummary": "No AI summary available for this submission.",
+      "noSummary": "No summary available for this submission.",
       "strengths": "Strengths",
       "suggestions": "Suggestions",
       "noStrengths": "No strengths provided.",
@@ -252,7 +247,6 @@
       "zoneCorrectness": "Correctness",
       "zonePerformance": "Performance",
       "zoneDesign": "Design",
-      "zoneAi": "AI review",
       "strengths": "Strengths",
       "suggestions": "Suggestions",
       "scoreBonuses": "Score bonuses",

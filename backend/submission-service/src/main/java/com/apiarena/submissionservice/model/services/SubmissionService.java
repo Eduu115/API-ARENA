@@ -455,11 +455,14 @@ public class SubmissionService implements ISubmissionService {
             int design = toInt(suite.get("designScore"));
 
             ScoreBreakdown technical = buildTechnicalBreakdown(total, corr, perf, design);
+            // The review is advisory only: its tips are stored, its score never reaches the total.
+            // ponytail: re-enabling a scored review means adding aiOutcome.aiScore() back here and
+            // shrinking the technical rubric to leave room for it.
             AiReviewOutcome aiOutcome = runAiReview(submissionId, sub.getChallengeId(), results, technical);
-            BigDecimal aiScoreBd = BigDecimal.valueOf(aiOutcome.aiScore()).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal aiScoreBd = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
             persistAiReview(submissionId, aiOutcome, aiScoreBd);
 
-            int finalTotal = Math.min(1000, technical.technicalTotal() + aiOutcome.aiScore());
+            int finalTotal = technical.technicalTotal();
             BigDecimal totalBd = BigDecimal.valueOf(finalTotal).setScale(2, RoundingMode.HALF_UP);
             BigDecimal corrBd = BigDecimal.valueOf(technical.correctness()).setScale(2, RoundingMode.HALF_UP);
             BigDecimal perfBd = BigDecimal.valueOf(technical.performance()).setScale(2, RoundingMode.HALF_UP);
@@ -472,7 +475,7 @@ public class SubmissionService implements ISubmissionService {
                 submissionRepository.save(scored);
             }
             recordReplay(submissionId, "RESULT", "SCORE_FINALIZED", "info",
-                    "Scores finalized with AI review",
+                    "Scores finalized",
                     Map.of("totalScore", totalBd,
                             "technicalScore", technical.technicalTotal(),
                             "correctnessScore", corrBd,
@@ -681,18 +684,23 @@ public class SubmissionService implements ISubmissionService {
     private static final int SUITE_MAX_PERFORMANCE = 200;
     private static final int SUITE_MAX_DESIGN = 200;
 
+    /** Rubric weights: the whole 1000-point score comes from the technical suite. */
+    static final int WEIGHT_CORRECTNESS = 375;
+    static final int WEIGHT_PERFORMANCE = 375;
+    static final int WEIGHT_DESIGN = 250;
+
     /**
-     * Map the suite scores onto the 800-point technical rubric (correctness 300, performance 300,
-     * design 200). Each component earns ONLY the fraction it actually achieved against its own cap
-     * — there is no refill to 800 — so failing tests, slow endpoints and wrong response shapes
-     * genuinely lower the technical score. A flawless run (600/200/200) still yields 300+300+200=800.
+     * Map the suite scores onto the 1000-point technical rubric (correctness 375, performance 375,
+     * design 250). Each component earns ONLY the fraction it actually achieved against its own cap
+     * — there is no refill to 1000 — so failing tests, slow endpoints and wrong response shapes
+     * genuinely lower the score. A flawless run (600/200/200) yields 375+375+250=1000.
      * ({@code total} is the suite's 0-1000 aggregate, kept for the call site/telemetry.)
      */
-    private ScoreBreakdown buildTechnicalBreakdown(int total, int correctness, int performance, int design) {
-        int corrWeighted = scaleComponent(correctness, SUITE_MAX_CORRECTNESS, 300);
-        int perfWeighted = scaleComponent(performance, SUITE_MAX_PERFORMANCE, 300);
-        int designWeighted = scaleComponent(design, SUITE_MAX_DESIGN, 200);
-        int technicalTotal = Math.max(0, Math.min(800, corrWeighted + perfWeighted + designWeighted));
+    static ScoreBreakdown buildTechnicalBreakdown(int total, int correctness, int performance, int design) {
+        int corrWeighted = scaleComponent(correctness, SUITE_MAX_CORRECTNESS, WEIGHT_CORRECTNESS);
+        int perfWeighted = scaleComponent(performance, SUITE_MAX_PERFORMANCE, WEIGHT_PERFORMANCE);
+        int designWeighted = scaleComponent(design, SUITE_MAX_DESIGN, WEIGHT_DESIGN);
+        int technicalTotal = Math.max(0, Math.min(1000, corrWeighted + perfWeighted + designWeighted));
         return new ScoreBreakdown(corrWeighted, perfWeighted, designWeighted, technicalTotal);
     }
 
@@ -705,7 +713,7 @@ public class SubmissionService implements ISubmissionService {
         return (int) Math.round(weight * frac);
     }
 
-    private record ScoreBreakdown(int correctness, int performance, int design, int technicalTotal) {}
+    record ScoreBreakdown(int correctness, int performance, int design, int technicalTotal) {}
 
     private record AiReviewOutcome(int aiScore, String provider, Map<String, Object> details) {
         private static AiReviewOutcome disabled() {
@@ -719,8 +727,8 @@ public class SubmissionService implements ISubmissionService {
         private static AiReviewOutcome failed(String reason) {
             return new AiReviewOutcome(0, "fallback", Map.of(
                     "provider", "fallback",
-                    "summary", "AI review unavailable, score defaults to 0.",
-                    "suggestions", List.of("Retry submission review after AI service stabilizes."),
+                    "summary", "Tips are unavailable for this submission.",
+                    "suggestions", List.of(),
                     "diagnostics", Map.of("reason", reason)));
         }
     }
@@ -1957,10 +1965,11 @@ public class SubmissionService implements ISubmissionService {
                     "Manual grading is only available for students in your groups");
         }
 
-        BigDecimal c = requireBoundedScore(request.getCorrectnessScore(), "correctnessScore", new BigDecimal("300"));
-        BigDecimal p = requireBoundedScore(request.getPerformanceScore(), "performanceScore", new BigDecimal("300"));
-        BigDecimal d = requireBoundedScore(request.getDesignScore(), "designScore", new BigDecimal("200"));
-        BigDecimal a = requireBoundedScore(request.getAiReviewScore(), "aiReviewScore", new BigDecimal("200"));
+        BigDecimal c = requireBoundedScore(request.getCorrectnessScore(), "correctnessScore", BigDecimal.valueOf(WEIGHT_CORRECTNESS));
+        BigDecimal p = requireBoundedScore(request.getPerformanceScore(), "performanceScore", BigDecimal.valueOf(WEIGHT_PERFORMANCE));
+        BigDecimal d = requireBoundedScore(request.getDesignScore(), "designScore", BigDecimal.valueOf(WEIGHT_DESIGN));
+        // The AI review no longer scores; a value sent by an older client is ignored.
+        BigDecimal a = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
 
         BigDecimal total = c.add(p).add(d).add(a).setScale(2, RoundingMode.HALF_UP);
         if (total.compareTo(new BigDecimal("1000")) > 0) {
