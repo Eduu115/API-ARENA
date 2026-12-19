@@ -40,11 +40,10 @@ public final class SocialSnapshotBuilder {
             }
         }
         List<Map<String, Object>> scores = List.of(
-                score("TECHNICAL", technical, 800),
-                score("AI", ai, 200),
-                score("CORRECTNESS", correctness, 300),
-                score("PERFORMANCE", performance, 300),
-                score("DESIGN", design, 200));
+                score("TECHNICAL", technical, 1000),
+                score("CORRECTNESS", correctness, SubmissionService.WEIGHT_CORRECTNESS),
+                score("PERFORMANCE", performance, SubmissionService.WEIGHT_PERFORMANCE),
+                score("DESIGN", design, SubmissionService.WEIGHT_DESIGN));
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("userId", submission.getUserId());
