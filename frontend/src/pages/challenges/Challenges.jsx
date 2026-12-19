@@ -14,6 +14,8 @@ import ChallengeNewsletterBanner from '../../components/challenges/ChallengeNews
 import SeoBreadcrumb from '../../components/SeoBreadcrumb';
 import { challengeCatalogGraph } from '../../seo/site';
 
+const VIEW_MODE_KEY = 'apiarena.challenges.viewMode';
+
 function mapApiToCard(api) {
   const diff = (api.difficulty || 'EASY').toLowerCase();
   const glowMap = { easy: 'ch-glow-green', medium: 'ch-glow-warn', hard: 'ch-glow-red', expert: 'ch-glow-purple', extreme: 'ch-glow-extreme' };
@@ -170,7 +172,11 @@ export default function Challenges() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [catFilter, setCatFilter]     = useState('all');
   const [sortBy, setSortBy]           = useState('featured');
-  const [viewMode, setViewMode]       = useState('grid');
+  const [viewMode, setViewMode]       = useState(() => (localStorage.getItem(VIEW_MODE_KEY) === 'list' ? 'list' : 'grid'));
+  const changeViewMode = (mode) => {
+    setViewMode(mode);
+    localStorage.setItem(VIEW_MODE_KEY, mode);
+  };
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [challenges, setChallenges]   = useState([]);
@@ -463,14 +469,16 @@ export default function Challenges() {
               <div className="ch-view-toggle">
                 <button
                   className={`ch-view-btn${viewMode === 'grid' ? ' ch-active' : ''}`}
-                  onClick={() => setViewMode('grid')}
+                  onClick={() => changeViewMode('grid')}
+                  aria-pressed={viewMode === 'grid'}
                   title={t('view.grid')}
                 >
                   ⊞
                 </button>
                 <button
                   className={`ch-view-btn${viewMode === 'list' ? ' ch-active' : ''}`}
-                  onClick={() => setViewMode('list')}
+                  onClick={() => changeViewMode('list')}
+                  aria-pressed={viewMode === 'list'}
                   title={t('view.list')}
                 >
                   ☰
@@ -560,7 +568,7 @@ export default function Challenges() {
                       </h2>
                     </div>
                   )}
-                  <div className="ch-challenges-grid">
+                  <div className={`ch-challenges-grid${viewMode === 'list' ? ' ch-challenges-grid--list' : ''}`}>
                     {catalogItems.map((c) => (
                       <ChallengeCard key={c.id} challenge={c} />
                     ))}
