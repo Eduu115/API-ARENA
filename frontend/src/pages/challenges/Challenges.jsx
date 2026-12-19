@@ -108,7 +108,7 @@ function ChallengeCard({ challenge, spotlight = false }) {
         {hasScore && (
           <div className="ch-card-score-bar">
             <div className="ch-score-bar-label">
-              <span>Your best score</span>
+              <span>{t('bestScore')}</span>
               <span style={{ color: scoreValColor ?? 'var(--cyan)' }}>
                 {bestScore} / {maxScore}
               </span>
