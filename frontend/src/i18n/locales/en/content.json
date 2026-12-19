@@ -45,6 +45,11 @@
       "DONE": "Done",
       "IN_PROGRESS": "In progress",
       "PLANNED": "Planned"
+    },
+    "milestone": {
+      "alpha": "Alpha",
+      "beta": "Beta",
+      "golive": "Go Live · beta complete"
     }
   },
   "states": {

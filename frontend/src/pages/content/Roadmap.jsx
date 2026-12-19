@@ -9,6 +9,10 @@ const TONE = { DONE: "done", IN_PROGRESS: "now", PLANNED: "next" };
 const ERA_KEY = { DONE: "roadmap.done", IN_PROGRESS: "roadmap.now", PLANNED: "roadmap.next" };
 const GLYPH = { DONE: "✓", IN_PROGRESS: "▶", PLANNED: "◇" };
 
+// Release milestones, drawn as a divider before the phase that opens them.
+// ponytail: keyed by phase slug in code; move to a roadmap_phases column if the roadmap gets an editor.
+const MILESTONE_BEFORE = { competition: "alpha", academy: "beta", linkedin: "golive" };
+
 // Seeded relative labels are English; dates stay as stored.
 const RELATIVE_LABEL = { now: "roadmap.label.now", next: "roadmap.label.next", later: "roadmap.label.later" };
 
@@ -22,6 +26,7 @@ function Phase({ phase, index, era, t }) {
   const statusLabel = t(`roadmap.status.${phase.status}`, phase.status);
   const labelKey = RELATIVE_LABEL[String(phase.targetLabel || "").trim().toLowerCase()];
   const targetLabel = labelKey ? t(labelKey) : phase.targetLabel;
+  const milestone = MILESTONE_BEFORE[phase.slug];
 
   return (
     <li
@@ -32,6 +37,11 @@ function Phase({ phase, index, era, t }) {
       {era && (
         <div className="rm-era">
           <span>{t(ERA_KEY[phase.status] || "roadmap.next")}</span>
+        </div>
+      )}
+      {milestone && (
+        <div className="rm-era">
+          <span>{t(`roadmap.milestone.${milestone}`)}</span>
         </div>
       )}
       <div className="rm-row">

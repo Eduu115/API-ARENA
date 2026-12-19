@@ -149,14 +149,14 @@ WHERE p.slug = 'the-arena'
 ON CONFLICT (phase_id, slug) DO NOTHING;
 
 INSERT INTO roadmap_item_translations (item_id, locale, title, summary, machine_translated)
-SELECT i.id, 'en', 'AI code review (800 technical + 200 AI score)', NULL, FALSE
+SELECT i.id, 'en', 'Automatic tips after every submission (not scored)', NULL, FALSE
 FROM roadmap_items i
 JOIN roadmap_phases p ON p.id = i.phase_id
 WHERE p.slug = 'the-arena' AND i.slug = 'ai-review'
 ON CONFLICT (item_id, locale) DO NOTHING;
 
 INSERT INTO roadmap_item_translations (item_id, locale, title, summary, machine_translated)
-SELECT i.id, 'es', 'Revisión con IA (800 técnico + 200 IA)', NULL, FALSE
+SELECT i.id, 'es', 'Consejos automáticos tras cada entrega (no puntúan)', NULL, FALSE
 FROM roadmap_items i
 JOIN roadmap_phases p ON p.id = i.phase_id
 WHERE p.slug = 'the-arena' AND i.slug = 'ai-review'
