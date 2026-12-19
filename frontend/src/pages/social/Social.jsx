@@ -88,7 +88,6 @@ function FeedRow({ item, onChange, canModerate }) {
           <div className="social-meta">
             <span>{item.totalScore}</span>
             <span>{t("technical", { score: item.technicalScore ?? 0 })}</span>
-            <span>{t("ai", { score: item.aiScore ?? 0 })}</span>
             <span>{t("testsPassed", { passed: item.testsPassed ?? 0, failed: item.testsFailed ?? 0 })}</span>
             {item.avgResponseMs != null && <span>{t("latency", { ms: item.avgResponseMs })}</span>}
             {item.rps != null && <span>{t("rps", { rps: item.rps })}</span>}

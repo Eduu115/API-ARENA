@@ -26,7 +26,6 @@
   "caption": "Texto",
   "testsPassed": "{{passed}} ok · {{failed}} fallos",
   "technical": "Técnico {{score}}",
-  "ai": "IA {{score}}",
   "latency": "{{ms}} ms de media",
   "rps": "{{rps}} rps",
   "reactions": {

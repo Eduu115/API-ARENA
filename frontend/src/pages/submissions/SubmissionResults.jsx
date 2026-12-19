@@ -49,13 +49,12 @@ function useCountUp(target, duration = 1400, delay = 400) {
   return value;
 }
 
-function normalizeAiReview(rawSuggestions, aiScoreRaw, fallbackSummary) {
-  const aiScore = Number(aiScoreRaw) || 0;
+function normalizeAiReview(rawSuggestions, fallbackSummary) {
   const source = rawSuggestions && typeof rawSuggestions === 'object' ? rawSuggestions : {};
   const summary = typeof source.summary === 'string' ? source.summary : fallbackSummary;
   const provider = typeof source.provider === 'string' ? source.provider : 'heuristic';
   const suggestions = Array.isArray(source.suggestions) ? source.suggestions.filter(Boolean) : [];
-  return { aiScore, summary, provider, suggestions };
+  return { summary, provider, suggestions };
 }
 
 export default function SubmissionResults() {
@@ -129,7 +128,6 @@ export default function SubmissionResults() {
   const xpDisplay = useCountUp(sub?.xpEarned, 1400, 800);
   const eloAbsDisplay = useCountUp(sub?.eloChange, 1200, 1200);
   const scoreDisplay = useCountUp(sub ? Math.round(Number(sub.totalScore) || 0) : 0, 1000, 400);
-  const aiDisplay = useCountUp(sub ? Math.round(Number(sub.aiReviewScore) || 0) : 0, 1000, 700);
 
   if (loading) {
     return (
@@ -172,7 +170,7 @@ export default function SubmissionResults() {
   const improved = !isFirst && sub.previousBestScore != null && Number(sub.totalScore) > Number(sub.previousBestScore);
   const notImproved = !isFirst && !improved;
   const prevBest = sub.previousBestScore != null ? Number(sub.previousBestScore).toFixed(1) : null;
-  const aiReview = normalizeAiReview(sub.aiSuggestions, sub.aiReviewScore, t('results.aiUnavailable'));
+  const aiReview = normalizeAiReview(sub.aiSuggestions, t('results.aiUnavailable'));
   const headerLabel = submissionLabel || t('results.challengeFallback', { id: sub.challengeId });
 
   const eloVal = sub.eloChange || 0;
@@ -317,9 +315,6 @@ export default function SubmissionResults() {
               <div className="sr-ai-head">
                 <span className="sr-ai-title">{t('results.aiTitle')}</span>
                 <span className="sr-ai-provider">{aiReview.provider}</span>
-              </div>
-              <div className="sr-ai-score">
-                {aiDisplay} <span>/ 200</span>
               </div>
               <p className="sr-ai-summary">{aiReview.summary}</p>
               {aiReview.suggestions.length > 0 && (

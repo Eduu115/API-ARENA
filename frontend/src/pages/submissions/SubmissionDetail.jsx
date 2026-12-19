@@ -109,14 +109,13 @@ function draftLabel(d, t, penaltyPresets) {
   return d.presetKey;
 }
 
-function normalizeAiReview(rawSuggestions, aiScoreRaw, t) {
-  const aiScore = Number(aiScoreRaw) || 0;
+function normalizeAiReview(rawSuggestions, t) {
   const source = rawSuggestions && typeof rawSuggestions === 'object' ? rawSuggestions : {};
   const summary = typeof source.summary === 'string' ? source.summary : t('detail.ai.noSummary');
   const provider = typeof source.provider === 'string' ? source.provider : 'heuristic';
   const strengths = Array.isArray(source.strengths) ? source.strengths.filter(Boolean) : [];
   const suggestions = Array.isArray(source.suggestions) ? source.suggestions.filter(Boolean) : [];
-  return { aiScore, summary, provider, strengths, suggestions };
+  return { summary, provider, strengths, suggestions };
 }
 
 function newBonusDraftRow() {
@@ -138,7 +137,6 @@ function teacherReviewViewFromSubmission(s, t) {
     { key: 'correctness', label: t('detail.teacherReview.zoneCorrectness') },
     { key: 'performance', label: t('detail.teacherReview.zonePerformance') },
     { key: 'design', label: t('detail.teacherReview.zoneDesign') },
-    { key: 'aiReview', label: t('detail.teacherReview.zoneAi') },
   ]
     .map(({ key, label }) => ({ label, text: zn[key] ? String(zn[key]).trim() : '' }))
     .filter((z) => z.text);
@@ -183,7 +181,6 @@ export default function SubmissionDetail() {
   const [manualC, setManualC] = useState('');
   const [manualP, setManualP] = useState('');
   const [manualD, setManualD] = useState('');
-  const [manualA, setManualA] = useState('');
   const [teacherBusy, setTeacherBusy] = useState(false);
   const [teacherErr, setTeacherErr] = useState(null);
   const [penaltyDrafts, setPenaltyDrafts] = useState([]);
@@ -260,24 +257,22 @@ export default function SubmissionDetail() {
     setManualC(String(Number(sub.correctnessScore) || 0));
     setManualP(String(Number(sub.performanceScore) || 0));
     setManualD(String(Number(sub.designScore) || 0));
-    setManualA(String(Number(sub.aiReviewScore) || 0));
-  }, [sub?.id, sub?.correctnessScore, sub?.performanceScore, sub?.designScore, sub?.aiReviewScore]);
+  }, [sub?.id, sub?.correctnessScore, sub?.performanceScore, sub?.designScore]);
 
   const tests = useMemo(() => parseTestLines(logs?.testLogs || sub?.testLogs), [logs, sub]);
   const aiReview = useMemo(
-    () => normalizeAiReview(sub?.aiSuggestions, sub?.aiReviewScore, t),
+    () => normalizeAiReview(sub?.aiSuggestions, t),
     [sub, t],
   );
 
   const scoreBreakdown = useMemo(() => {
     if (!sub) return [];
     return [
-      { label: t('detail.score.correctness'), value: Number(sub.correctnessScore) || 0, max: 300, color: 'var(--green)' },
-      { label: t('detail.score.performance'), value: Number(sub.performanceScore) || 0, max: 300, color: 'var(--cyan)' },
-      { label: t('detail.score.design'), value: Number(sub.designScore) || 0, max: 200, color: 'var(--purple)' },
-      { label: t('detail.score.aiReview'), value: aiReview.aiScore, max: 200, color: 'var(--warn)' },
+      { label: t('detail.score.correctness'), value: Number(sub.correctnessScore) || 0, max: 375, color: 'var(--green)' },
+      { label: t('detail.score.performance'), value: Number(sub.performanceScore) || 0, max: 375, color: 'var(--cyan)' },
+      { label: t('detail.score.design'), value: Number(sub.designScore) || 0, max: 250, color: 'var(--purple)' },
     ];
-  }, [sub, aiReview.aiScore, t]);
+  }, [sub, t]);
 
   const perfMetrics = useMemo(() => {
     if (!sub) return [];
@@ -466,7 +461,6 @@ export default function SubmissionDetail() {
         correctnessScore: Number(manualC),
         performanceScore: Number(manualP),
         designScore: Number(manualD),
-        aiReviewScore: Number(manualA),
       });
       setSub(updated);
     } catch (err) {
@@ -492,6 +486,7 @@ export default function SubmissionDetail() {
     if (reviewZoneC.trim()) zoneNotes.correctness = reviewZoneC.trim();
     if (reviewZoneP.trim()) zoneNotes.performance = reviewZoneP.trim();
     if (reviewZoneD.trim()) zoneNotes.design = reviewZoneD.trim();
+    // Legacy zone note (AI review no longer scored): no input anymore, but keep it on re-save.
     if (reviewZoneAi.trim()) zoneNotes.aiReview = reviewZoneAi.trim();
 
     const strengths = reviewStrengths
@@ -841,11 +836,10 @@ export default function SubmissionDetail() {
                           <h3 className="sd-teacher-section-title">{t('detail.manual.title')}</h3>
                           <div className="sd-teacher-manual-grid">
                             {[
-                              [t('detail.manual.correctness'), manualC, setManualC],
-                              [t('detail.manual.performance'), manualP, setManualP],
-                              [t('detail.manual.design'), manualD, setManualD],
-                              [t('detail.manual.aiReview'), manualA, setManualA],
-                            ].map(([label, val, setVal]) => (
+                              [t('detail.manual.correctness'), manualC, setManualC, 375],
+                              [t('detail.manual.performance'), manualP, setManualP, 375],
+                              [t('detail.manual.design'), manualD, setManualD, 250],
+                            ].map(([label, val, setVal, max]) => (
                               <label key={label} className="sd-teacher-field">
                                 <span className="sd-teacher-label">{label}</span>
                                 <input
@@ -853,6 +847,7 @@ export default function SubmissionDetail() {
                                   className="sd-teacher-input"
                                   step="0.01"
                                   min="0"
+                                  max={max}
                                   value={val}
                                   onChange={(e) => setVal(e.target.value)}
                                 />
@@ -910,7 +905,6 @@ export default function SubmissionDetail() {
                               [t('detail.review.zoneCorrectness'), reviewZoneC, setReviewZoneC],
                               [t('detail.review.zonePerformance'), reviewZoneP, setReviewZoneP],
                               [t('detail.review.zoneDesign'), reviewZoneD, setReviewZoneD],
-                              [t('detail.review.zoneAi'), reviewZoneAi, setReviewZoneAi],
                             ].map(([label, val, setVal]) => (
                               <label key={label} className="sd-teacher-field">
                                 <span className="sd-teacher-label">{label}</span>
@@ -1059,10 +1053,6 @@ export default function SubmissionDetail() {
                   <span className="sd-ai-provider">{t('detail.ai.provider', { name: aiReview.provider })}</span>
                 </div>
                 <div className="sd-panel-body">
-                  <div className="sd-ai-score-wrap">
-                    <div className="sd-ai-score-label">{t('detail.ai.score')}</div>
-                    <div className="sd-ai-score-value">{aiReview.aiScore.toFixed(1)}{t('detail.ai.scoreMax')}</div>
-                  </div>
                   <p className="sd-ai-summary">{aiReview.summary}</p>
                   <div className="sd-ai-columns">
                     <div>
