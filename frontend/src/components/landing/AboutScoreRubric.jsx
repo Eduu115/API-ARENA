@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { SCORE_RUBRIC_HTTP, SCORE_RUBRIC_REVIEW } from '../../pages/landing/landing.data';
+import { SCORE_RUBRIC_HTTP } from '../../pages/landing/landing.data';
 
 function RubricRow({ label, points, max, pct, color, gradient }) {
   return (
@@ -47,14 +47,6 @@ export default function AboutScoreRubric() {
           <span className="score-rubric-group-title">{t('about.scoreReviewGroup')}</span>
           <span className="score-rubric-group-cap">{t('about.scoreReviewCap')}</span>
         </div>
-        <RubricRow
-          label={t('about.scoreReviewItem')}
-          points={SCORE_RUBRIC_REVIEW.points}
-          max={SCORE_RUBRIC_REVIEW.max}
-          pct={SCORE_RUBRIC_REVIEW.pct}
-          color={SCORE_RUBRIC_REVIEW.color}
-          gradient={SCORE_RUBRIC_REVIEW.gradient}
-        />
         <p className="score-rubric-review-note">{t('about.scoreReviewMode')}</p>
       </div>
 

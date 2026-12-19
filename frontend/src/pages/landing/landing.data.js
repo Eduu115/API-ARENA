@@ -2,17 +2,17 @@ export const TERMINAL_SCORE_DIMS = [
   {
     group: 'http',
     labelKey: 'functional',
-    score: 285,
-    max: 300,
-    pct: 95,
+    score: 360,
+    max: 375,
+    pct: 96,
     color: '#00D9FF',
     gradient: 'linear-gradient(90deg,#00D9FF,#00FFA3)',
   },
   {
     group: 'http',
     labelKey: 'performance',
-    score: 255,
-    max: 300,
+    score: 320,
+    max: 375,
     pct: 85,
     color: '#B24BF3',
     gradient: 'linear-gradient(90deg,#B24BF3,#00D9FF)',
@@ -20,20 +20,11 @@ export const TERMINAL_SCORE_DIMS = [
   {
     group: 'http',
     labelKey: 'design',
-    score: 190,
-    max: 200,
-    pct: 95,
+    score: 240,
+    max: 250,
+    pct: 96,
     color: '#00FFA3',
     gradient: 'linear-gradient(90deg,#00FFA3,#00D9FF)',
-  },
-  {
-    group: 'review',
-    labelKey: 'review',
-    score: 190,
-    max: 200,
-    pct: 95,
-    color: '#FFB800',
-    gradient: 'linear-gradient(90deg,#FFB800,#FF6B8A)',
   },
 ];
 
@@ -41,37 +32,29 @@ export const TERMINAL_SCORE_DIMS = [
 export const SCORE_RUBRIC_HTTP = [
   {
     key: 'functional',
-    points: 300,
-    max: 300,
+    points: 375,
+    max: 375,
     pct: 100,
     color: '#00D9FF',
     gradient: 'linear-gradient(90deg,#00D9FF,#00FFA3)',
   },
   {
     key: 'performance',
-    points: 300,
-    max: 300,
+    points: 375,
+    max: 375,
     pct: 100,
     color: '#B24BF3',
     gradient: 'linear-gradient(90deg,#B24BF3,#00D9FF)',
   },
   {
     key: 'design',
-    points: 200,
-    max: 200,
+    points: 250,
+    max: 250,
     pct: 100,
     color: '#00FFA3',
     gradient: 'linear-gradient(90deg,#00FFA3,#00D9FF)',
   },
 ];
-
-export const SCORE_RUBRIC_REVIEW = {
-  points: 200,
-  max: 200,
-  pct: 100,
-  color: '#FFB800',
-  gradient: 'linear-gradient(90deg,#FFB800,#FF6B8A)',
-};
 
 export const ABOUT_TAGS = [
   { label: 'REST APIs',        active: true },
@@ -95,7 +78,7 @@ export const STEPS = [
   {
     num: '03',
     title: ['Sandbox', '& Tests'],
-    desc: 'Your API runs in an isolated container. Automated tests, performance analysis with 1000 RPS, REST validation, and AI review.',
+    desc: 'Your API runs in an isolated container. Automated tests, performance analysis with 1000 RPS, REST validation, and code tips that do not affect the score.',
   },
   {
     num: '04',
@@ -118,8 +101,8 @@ export const FEATURES = [
   },
   {
     num: '02',
-    title: 'AI Review',
-    desc: 'AI analyzes your code: architecture, security, and best practices. Real feedback, not generic output.',
+    title: 'Code Tips',
+    desc: 'Automatic tips on your code: a summary, strengths, and what to improve. Advisory only, they do not affect the score.',
   },
   {
     num: '03',

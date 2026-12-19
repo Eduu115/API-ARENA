@@ -350,7 +350,7 @@ export const DOC_DOCUMENTS = [
         id: "pipeline",
         heading: "What the pipeline does",
         paragraphs: [
-          "After upload, the platform builds your project, runs the candidate API, and executes automated HTTP tests against it. Scores combine functional, performance, and design signals plus an AI-assisted review block.",
+          "After upload, the platform builds your project, runs the candidate API, and executes automated HTTP tests against it. Scores combine functional, performance, and design signals, and the submission also gets tips that are not scored.",
           "Keep the tab open until processing completes — interrupting during upload or early build can fail the run and still consume limits."
         ],
         bullets: [
@@ -455,7 +455,7 @@ export const DOC_DOCUMENTS = [
           title: "ELO calculation flow (simplified)",
           steps: [
             { label: "Compute expectation", hint: "Current level + challenge context" },
-            { label: "Evaluate real result", hint: "Technical score + AI review" },
+            { label: "Evaluate real result", hint: "Technical score + tips" },
             { label: "Compare delta", hint: "Result - expectation" },
             { label: "Apply adjustment", hint: "Positive delta up / negative delta down" }
           ]
@@ -528,22 +528,23 @@ export const DOC_DOCUMENTS = [
       },
       {
         id: "score-mixto",
-        heading: "Technical score + AI review",
+        heading: "Technical score + tips",
         paragraphs: [
-          "Final submission score combines technical evaluation and assisted review: 800 technical points + 200 AI review points.",
-          "This measures both functional/performance compliance and implementation quality."
+          "Final submission score comes entirely from technical evaluation: 1000 points from HTTP tests (correctness 375, performance 375, design 250).",
+          "You also get automatic tips on the implementation; they are advisory and do not affect the score."
         ],
         bullets: [
-          "Correctness, performance, and design define the core technical block.",
-          "AI review adds qualitative analysis and recommendations.",
+          "Correctness, performance, and design make up the whole score.",
+          "Tips point out strengths and what to improve, without adding or removing points.",
           "Best outcomes come from balancing technical reliability with implementation cleanliness."
         ],
         visual: {
           type: "score",
           title: "Score distribution for strong ELO",
           items: [
-            { label: "Correctness + Performance + Design", value: 800, max: 1000, color: "cyan" },
-            { label: "AI Review", value: 200, max: 1000, color: "purple" }
+            { label: "Correctness", value: 375, max: 1000, color: "cyan" },
+            { label: "Performance", value: 375, max: 1000, color: "cyan" },
+            { label: "Design", value: 250, max: 1000, color: "purple" }
           ]
         }
       }

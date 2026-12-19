@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Compete. Build. Conquer.",
-    "description": "API Arena is a free competitive platform where students and developers ship real Spring Boot APIs as a ZIP, get them built in an isolated sandbox, and climb XP and ELO rankings. Submissions are scored out of 1000: up to 800 from HTTP tests and up to 200 from an AI review."
+    "description": "API Arena is a free competitive platform where students and developers ship real Spring Boot APIs as a ZIP, get them built in an isolated sandbox, and climb XP and ELO rankings. Submissions are scored out of 1000, all from HTTP tests, plus automatic tips that are not scored."
   },
   "cite": {
     "label": "Reference",
@@ -13,7 +13,7 @@
       },
       {
         "q": "How does scoring work?",
-        "a": "Each submission is scored out of 1000. Up to 800 points come from technical HTTP tests against the running API: functional correctness (300), performance (300), and REST design (200). Up to 200 points come from an AI review. The default review rubric is heuristic, and a language-model provider can be enabled per environment. XP tracks cumulative progress. ELO is a separate competitive rating that moves against the score expected for your rating and the challenge difficulty. Submitting again below your best score on that challenge is penalized."
+        "a": "Each submission is scored out of 1000, all from technical HTTP tests against the running API: functional correctness (375), performance (375), and REST design (250). Each submission also gets automatic tips (summary, strengths, and what to improve) from a heuristic rubric; they are advisory and do not affect the score. XP tracks cumulative progress. ELO is a separate competitive rating that moves against the score expected for your rating and the challenge difficulty. Submitting again below your best score on that challenge is penalized."
       },
       {
         "q": "How do I start?",
@@ -68,17 +68,16 @@
     "title1": "Not a",
     "title2": "course.",
     "titleEm": "It is a battle.",
-    "desc": "Build an API that solves the challenge. Submit your code.<br/>Our system runs it in an isolated sandbox and <1>stress-tests it with automated checks</1>, performance analysis, REST validation, and an AI review scored out of 200.<br/><br/>Your score enters the leaderboard. <2>In real time.</2><br/>Improve, resubmit, and climb positions.",
+    "desc": "Build an API that solves the challenge. Submit your code.<br/>Our system runs it in an isolated sandbox and <1>stress-tests it with automated checks</1>, performance analysis, and REST validation, then leaves tips to improve it.<br/><br/>Your score enters the leaderboard. <2>In real time.</2><br/>Improve, resubmit, and climb positions.",
     "metricsHeading": "Score rubric (max 1,000 per submission)",
-    "metricsExampleNote": "Bars show point caps — not a sample grade. HTTP tests and code review are scored in separate blocks.",
+    "metricsExampleNote": "Bars show point caps — not a sample grade. The whole score comes from HTTP tests; code tips are not scored.",
     "scoreHttpGroup": "HTTP · sandbox tests",
-    "scoreHttpCap": "max 800",
+    "scoreHttpCap": "max 1,000",
     "scoreHttpItems": ["Functional tests", "Performance", "REST design"],
-    "scoreReviewGroup": "Code review",
-    "scoreReviewCap": "max 200",
-    "scoreReviewItem": "AI review",
-    "scoreReviewMode": "Heuristic by default · LLM when configured",
-    "scoreEquation": "800 + 200 =",
+    "scoreReviewGroup": "Code tips",
+    "scoreReviewCap": "not scored",
+    "scoreReviewMode": "Heuristic rubric · advisory only",
+    "scoreEquation": "375 + 375 + 250 =",
     "tags": [
       { "label": "REST APIs", "active": false },
       { "label": "Spring Boot", "active": true },
@@ -108,7 +107,7 @@
         "num": "03",
         "title1": "Sandbox",
         "title2": "& Tests",
-        "desc": "Your API runs in an isolated container. HTTP tests score functional behavior, performance, and REST design, up to 800 points. An AI review adds up to 200. XP and ELO update from that result."
+        "desc": "Your API runs in an isolated container. HTTP tests score functional behavior, performance, and REST design, up to 1000 points. You also get tips that do not count toward the score. XP and ELO update from that result."
       },
       {
         "num": "04",
@@ -125,7 +124,6 @@
     "aside": "Multidimensional evaluation. It is not only whether your API works - it is how well it works.",
     "comingSoon": "Coming soon",
     "heuristicLive": "Heuristic default",
-    "llmReviewSoon": "LLM when configured",
     "items": [
       {
         "num": "01",
@@ -140,11 +138,10 @@
       },
       {
         "num": "02",
-        "title": "AI Review",
-        "desc": "An AI review scores the submission out of 200, on top of the 800-point HTTP tests. The default rubric is heuristic; a language-model provider can be enabled per environment.",
+        "title": "Code Tips",
+        "desc": "Every submission gets automatic tips: a summary, strengths, and what to improve. They come from a heuristic rubric and do not affect the score out of 1000.",
         "badges": [
-          { "labelKey": "heuristicLive", "color": "warn" },
-          { "labelKey": "llmReviewSoon", "color": "purple" }
+          { "labelKey": "heuristicLive", "color": "warn" }
         ]
       },
       {
@@ -227,12 +224,10 @@
       { "type": "output", "text": "→ REST design analysis..." },
       { "type": "info", "text": "[i] 2 suggestions - Score: 94/100" },
       { "type": "output", "text": "→ Heuristic code review..." },
-      { "type": "success", "text": "[OK] AI review · 190/200" },
+      { "type": "info", "text": "[i] 3 tips · not scored" },
       { "type": "sep" }
     ],
     "scoreHttpGroup": "// HTTP tests",
-    "scoreReviewGroup": "// code review",
-    "scoreReviewItem": "Heuristic rubric",
     "scoreItems": ["Functional", "Performance", "REST design"]
   }
 }
