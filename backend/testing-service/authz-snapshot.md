@@ -9,11 +9,11 @@ Legend: ✓ allowed · ✗ denied · ? depends on arguments or identity · ! nee
 
 | Method | Path | Handler | anon | auth | Why |
 |---|---|---|---|---|---|
-| GET | /actuator | actuator:links | ✗ | ✓ | http c1#9 authenticated |
-| GET | /actuator/health | actuator:health | ✓ | ✓ | http c1#4 permitAll |
-| GET | /actuator/health/** | actuator:health | ✗ | ✓ | http c1#9 authenticated |
-| GET | /actuator/info | actuator:info | ✓ | ✓ | http c1#5 permitAll |
-| POST | /internal/testing/design-analysis | TestingController#runDesignAnalysis | ✓ | ✓ | http c1#8 permitAll |
-| POST | /internal/testing/functional | TestingController#runFunctionalTests | ✓ | ✓ | http c1#8 permitAll |
-| POST | /internal/testing/performance | TestingController#runPerformanceTests | ✓ | ✓ | http c1#8 permitAll |
-| POST | /internal/testing/run | TestingController#runAllTests | ✓ | ✓ | http c1#8 permitAll |
+| GET | /actuator | actuator:links | ✗ | ✓ | http c1 any request authenticated |
+| GET | /actuator/health | actuator:health | ✓ | ✓ | http c1 /actuator/health permitAll |
+| GET | /actuator/health/** | actuator:health | ✗ | ✓ | http c1 any request authenticated |
+| GET | /actuator/info | actuator:info | ✓ | ✓ | http c1 /actuator/info permitAll |
+| POST | /internal/testing/design-analysis | TestingController#runDesignAnalysis | ✓ | ✓ | http c1 /internal/** permitAll |
+| POST | /internal/testing/functional | TestingController#runFunctionalTests | ✓ | ✓ | http c1 /internal/** permitAll |
+| POST | /internal/testing/performance | TestingController#runPerformanceTests | ✓ | ✓ | http c1 /internal/** permitAll |
+| POST | /internal/testing/run | TestingController#runAllTests | ✓ | ✓ | http c1 /internal/** permitAll |

@@ -9,12 +9,12 @@ Legend: ✓ allowed · ✗ denied · ? depends on arguments or identity · ! nee
 
 | Method | Path | Handler | anon | auth | Why |
 |---|---|---|---|---|---|
-| GET | /actuator | actuator:links | ✗ | ✓ | http c1#10 authenticated |
-| GET | /actuator/health | actuator:health | ✓ | ✓ | http c1#6 permitAll |
-| GET | /actuator/health/** | actuator:health | ✗ | ✓ | http c1#10 authenticated |
-| GET | /actuator/info | actuator:info | ✓ | ✓ | http c1#7 permitAll |
-| GET | /api/leaderboard/challenge/{challengeId} | LeaderboardController#getChallengeLeaderboard | ✓ | ✓ | http c1#2 permitAll |
-| GET | /api/leaderboard/challenge/{challengeId}/user/{userId} | LeaderboardController#getUserPosition | ✓ | ✓ | http c1#2 permitAll |
-| GET | /api/leaderboard/global | LeaderboardController#getGlobalLeaderboard | ✓ | ✓ | http c1#2 permitAll |
-| GET | /api/leaderboard/global/user/{userId} | LeaderboardController#getGlobalUserRank | ✓ | ✓ | http c1#2 permitAll |
-| POST | /api/leaderboard/submit | LeaderboardController#submitScore | ✗ | ✗ | http c1#1 denyAll |
+| GET | /actuator | actuator:links | ✗ | ✓ | http c1 any request authenticated |
+| GET | /actuator/health | actuator:health | ✓ | ✓ | http c1 /actuator/health permitAll |
+| GET | /actuator/health/** | actuator:health | ✗ | ✓ | http c1 any request authenticated |
+| GET | /actuator/info | actuator:info | ✓ | ✓ | http c1 /actuator/info permitAll |
+| GET | /api/leaderboard/challenge/{challengeId} | LeaderboardController#getChallengeLeaderboard | ✓ | ✓ | http c1 /api/leaderboard/** permitAll |
+| GET | /api/leaderboard/challenge/{challengeId}/user/{userId} | LeaderboardController#getUserPosition | ✓ | ✓ | http c1 /api/leaderboard/** permitAll |
+| GET | /api/leaderboard/global | LeaderboardController#getGlobalLeaderboard | ✓ | ✓ | http c1 /api/leaderboard/** permitAll |
+| GET | /api/leaderboard/global/user/{userId} | LeaderboardController#getGlobalUserRank | ✓ | ✓ | http c1 /api/leaderboard/** permitAll |
+| POST | /api/leaderboard/submit | LeaderboardController#submitScore | ✗ | ✗ | http c1 POST /api/leaderboard/submit denyAll |

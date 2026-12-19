@@ -9,18 +9,18 @@ Legend: ✓ allowed · ✗ denied · ? depends on arguments or identity · ! nee
 
 | Method | Path | Handler | anon | auth | CAP_CONTENT | ROLE_ADMIN | Why |
 |---|---|---|---|---|---|---|---|
-| GET | /actuator | actuator:links | ✗ | ✓ | ✓ | ✓ | http c1#7 authenticated |
-| GET | /actuator/health | actuator:health | ✓ | ✓ | ✓ | ✓ | http c1#1 permitAll |
-| GET | /actuator/health/** | actuator:health | ✗ | ✓ | ✓ | ✓ | http c1#7 authenticated |
-| GET | /actuator/info | actuator:info | ✓ | ✓ | ✓ | ✓ | http c1#2 permitAll |
-| POST | /api/content/admin/import | AdminContentController#importMarkdown | ✗ | ✗ | ✗ | ✗ | http c1#5 authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
-| GET | /api/content/admin/posts | AdminContentController#list | ✗ | ✗ | ✗ | ✗ | http c1#5 authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
-| POST | /api/content/admin/posts | AdminContentController#create | ✗ | ✗ | ✗ | ✗ | http c1#5 authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
-| GET | /api/content/admin/posts/{id} | AdminContentController#get | ✗ | ✗ | ✗ | ✗ | http c1#5 authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
-| PUT | /api/content/admin/posts/{id} | AdminContentController#update | ✗ | ✗ | ✗ | ✗ | http c1#5 authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
-| POST | /api/content/admin/posts/{id}/archive | AdminContentController#archive | ✗ | ✗ | ✗ | ✗ | http c1#5 authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
-| POST | /api/content/admin/posts/{id}/publish | AdminContentController#publish | ✗ | ✗ | ✗ | ✗ | http c1#5 authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
-| POST | /api/content/admin/posts/{id}/retranslate | AdminContentController#retranslate | ✗ | ✗ | ✗ | ✗ | http c1#5 authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
-| GET | /api/content/posts | PublicContentController#posts | ✓ | ✓ | ✓ | ✓ | http c1#6 permitAll |
-| GET | /api/content/posts/{slug} | PublicContentController#post | ✓ | ✓ | ✓ | ✓ | http c1#6 permitAll |
-| GET | /api/content/roadmap | PublicContentController#roadmap | ✓ | ✓ | ✓ | ✓ | http c1#6 permitAll |
+| GET | /actuator | actuator:links | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| GET | /actuator/health | actuator:health | ✓ | ✓ | ✓ | ✓ | http c1 /actuator/health permitAll |
+| GET | /actuator/health/** | actuator:health | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| GET | /actuator/info | actuator:info | ✓ | ✓ | ✓ | ✓ | http c1 /actuator/info permitAll |
+| POST | /api/content/admin/import | AdminContentController#importMarkdown | ✗ | ✗ | ✗ | ✗ | http c1 /api/content/admin/** authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
+| GET | /api/content/admin/posts | AdminContentController#list | ✗ | ✗ | ✗ | ✗ | http c1 /api/content/admin/** authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
+| POST | /api/content/admin/posts | AdminContentController#create | ✗ | ✗ | ✗ | ✗ | http c1 /api/content/admin/** authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
+| GET | /api/content/admin/posts/{id} | AdminContentController#get | ✗ | ✗ | ✗ | ✗ | http c1 /api/content/admin/** authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
+| PUT | /api/content/admin/posts/{id} | AdminContentController#update | ✗ | ✗ | ✗ | ✗ | http c1 /api/content/admin/** authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
+| POST | /api/content/admin/posts/{id}/archive | AdminContentController#archive | ✗ | ✗ | ✗ | ✗ | http c1 /api/content/admin/** authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
+| POST | /api/content/admin/posts/{id}/publish | AdminContentController#publish | ✗ | ✗ | ✗ | ✗ | http c1 /api/content/admin/** authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
+| POST | /api/content/admin/posts/{id}/retranslate | AdminContentController#retranslate | ✗ | ✗ | ✗ | ✗ | http c1 /api/content/admin/** authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_CONTENT')) on class |
+| GET | /api/content/posts | PublicContentController#posts | ✓ | ✓ | ✓ | ✓ | http c1 GET /api/content/** permitAll |
+| GET | /api/content/posts/{slug} | PublicContentController#post | ✓ | ✓ | ✓ | ✓ | http c1 GET /api/content/** permitAll |
+| GET | /api/content/roadmap | PublicContentController#roadmap | ✓ | ✓ | ✓ | ✓ | http c1 GET /api/content/** permitAll |

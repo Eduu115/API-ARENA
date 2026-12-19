@@ -9,20 +9,20 @@ Legend: ✓ allowed · ✗ denied · ? depends on arguments or identity · ! nee
 
 | Method | Path | Handler | anon | auth | CAP_MODERATION | ROLE_ADMIN | Why |
 |---|---|---|---|---|---|---|---|
-| GET | /actuator | actuator:links | ✗ | ✓ | ✓ | ✓ | http c1#7 authenticated |
-| GET | /actuator/health | actuator:health | ✓ | ✓ | ✓ | ✓ | http c1#1 permitAll |
-| GET | /actuator/health/** | actuator:health | ✗ | ✓ | ✓ | ✓ | http c1#7 authenticated |
-| GET | /actuator/info | actuator:info | ✓ | ✓ | ✓ | ✓ | http c1#2 permitAll |
-| POST | /api/social/admin/hide | SocialController#hide | ✗ | ✗ | ✗ | ✗ | http c1#7 authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_MODERATION')) |
-| DELETE | /api/social/admin/posts/{id} | SocialController#adminDelete | ✗ | ✗ | ✗ | ✗ | http c1#7 authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_MODERATION')) |
-| GET | /api/social/admin/reports | SocialController#adminReports | ✗ | ✗ | ✗ | ✗ | http c1#7 authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_MODERATION')) |
-| GET | /api/social/feed | SocialController#feed | ✗ | ✓ | ✓ | ✓ | http c1#7 authenticated |
-| GET | /api/social/me/privacy | SocialController#privacy | ✗ | ✓ | ✓ | ✓ | http c1#7 authenticated |
-| PUT | /api/social/me/privacy | SocialController#updatePrivacy | ✗ | ✓ | ✓ | ✓ | http c1#7 authenticated |
-| POST | /api/social/posts | SocialController#publish | ✗ | ✓ | ✓ | ✓ | http c1#7 authenticated |
-| DELETE | /api/social/posts/{id} | SocialController#deletePost | ✗ | ✓ | ✓ | ✓ | http c1#7 authenticated |
-| POST | /api/social/reactions | SocialController#react | ✗ | ✓ | ✓ | ✓ | http c1#7 authenticated |
-| POST | /api/social/reports | SocialController#report | ✗ | ✓ | ✓ | ✓ | http c1#7 authenticated |
-| GET | /api/social/status | SocialController#status | ✓ | ✓ | ✓ | ✓ | http c1#6 permitAll |
-| DELETE | /internal/users/{userId}/data | InternalSocialController#purge | ✓ | ✓ | ✓ | ✓ | http c1#5 permitAll |
-| GET | /internal/users/{userId}/export | InternalSocialController#export | ✓ | ✓ | ✓ | ✓ | http c1#5 permitAll |
+| GET | /actuator | actuator:links | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| GET | /actuator/health | actuator:health | ✓ | ✓ | ✓ | ✓ | http c1 /actuator/health permitAll |
+| GET | /actuator/health/** | actuator:health | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| GET | /actuator/info | actuator:info | ✓ | ✓ | ✓ | ✓ | http c1 /actuator/info permitAll |
+| POST | /api/social/admin/hide | SocialController#hide | ✗ | ✗ | ✗ | ✗ | http c1 any request authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_MODERATION')) |
+| DELETE | /api/social/admin/posts/{id} | SocialController#adminDelete | ✗ | ✗ | ✗ | ✗ | http c1 any request authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_MODERATION')) |
+| GET | /api/social/admin/reports | SocialController#adminReports | ✗ | ✗ | ✗ | ✗ | http c1 any request authenticated · @PreAuthorize(hasRole('ADMIN') and hasAuthority('CAP_MODERATION')) |
+| GET | /api/social/feed | SocialController#feed | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| GET | /api/social/me/privacy | SocialController#privacy | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| PUT | /api/social/me/privacy | SocialController#updatePrivacy | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| POST | /api/social/posts | SocialController#publish | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| DELETE | /api/social/posts/{id} | SocialController#deletePost | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| POST | /api/social/reactions | SocialController#react | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| POST | /api/social/reports | SocialController#report | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| GET | /api/social/status | SocialController#status | ✓ | ✓ | ✓ | ✓ | http c1 GET /api/social/status permitAll |
+| DELETE | /internal/users/{userId}/data | InternalSocialController#purge | ✓ | ✓ | ✓ | ✓ | http c1 /internal/** permitAll |
+| GET | /internal/users/{userId}/export | InternalSocialController#export | ✓ | ✓ | ✓ | ✓ | http c1 /internal/** permitAll |

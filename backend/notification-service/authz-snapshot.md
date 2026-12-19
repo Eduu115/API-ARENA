@@ -9,17 +9,17 @@ Legend: ✓ allowed · ✗ denied · ? depends on arguments or identity · ! nee
 
 | Method | Path | Handler | anon | auth | Why |
 |---|---|---|---|---|---|
-| GET | /actuator | actuator:links | ✗ | ✓ | http c1#10 authenticated |
-| GET | /actuator/health | actuator:health | ✓ | ✓ | http c1#4 permitAll |
-| GET | /actuator/health/** | actuator:health | ✗ | ✓ | http c1#10 authenticated |
-| GET | /actuator/info | actuator:info | ✓ | ✓ | http c1#5 permitAll |
-| GET | /api/notifications/me | NotificationController#listMine | ✗ | ✓ | http c1#10 authenticated · @PreAuthorize(isAuthenticated()) |
-| POST | /api/notifications/read-all | NotificationController#markAllRead | ✗ | ✓ | http c1#10 authenticated · @PreAuthorize(isAuthenticated()) |
-| GET | /api/notifications/unread-count | NotificationController#unreadCount | ✗ | ✓ | http c1#10 authenticated · @PreAuthorize(isAuthenticated()) |
-| PATCH | /api/notifications/{id}/read | NotificationController#markRead | ✗ | ✓ | http c1#10 authenticated · @PreAuthorize(isAuthenticated()) |
-| POST | /internal/notifications/achievement-unlocked | InternalNotificationController#achievementUnlocked | ✓ | ✓ | http c1#8 permitAll |
-| POST | /internal/notifications/friend-post | InternalNotificationController#friendPost | ✓ | ✓ | http c1#8 permitAll |
-| POST | /internal/notifications/new-challenge-published | InternalNotificationController#newChallengePublished | ✓ | ✓ | http c1#8 permitAll |
-| POST | /internal/notifications/teacher-application | InternalNotificationController#teacherApplication | ✓ | ✓ | http c1#8 permitAll |
-| POST | /internal/notifications/teacher-submission-review | InternalNotificationController#teacherSubmissionReview | ✓ | ✓ | http c1#8 permitAll |
-| POST | /internal/notifications/welcome | InternalNotificationController#welcome | ✓ | ✓ | http c1#8 permitAll |
+| GET | /actuator | actuator:links | ✗ | ✓ | http c1 any request authenticated |
+| GET | /actuator/health | actuator:health | ✓ | ✓ | http c1 /actuator/health permitAll |
+| GET | /actuator/health/** | actuator:health | ✗ | ✓ | http c1 any request authenticated |
+| GET | /actuator/info | actuator:info | ✓ | ✓ | http c1 /actuator/info permitAll |
+| GET | /api/notifications/me | NotificationController#listMine | ✗ | ✓ | http c1 any request authenticated · @PreAuthorize(isAuthenticated()) |
+| POST | /api/notifications/read-all | NotificationController#markAllRead | ✗ | ✓ | http c1 any request authenticated · @PreAuthorize(isAuthenticated()) |
+| GET | /api/notifications/unread-count | NotificationController#unreadCount | ✗ | ✓ | http c1 any request authenticated · @PreAuthorize(isAuthenticated()) |
+| PATCH | /api/notifications/{id}/read | NotificationController#markRead | ✗ | ✓ | http c1 any request authenticated · @PreAuthorize(isAuthenticated()) |
+| POST | /internal/notifications/achievement-unlocked | InternalNotificationController#achievementUnlocked | ✓ | ✓ | http c1 /internal/** permitAll |
+| POST | /internal/notifications/friend-post | InternalNotificationController#friendPost | ✓ | ✓ | http c1 /internal/** permitAll |
+| POST | /internal/notifications/new-challenge-published | InternalNotificationController#newChallengePublished | ✓ | ✓ | http c1 /internal/** permitAll |
+| POST | /internal/notifications/teacher-application | InternalNotificationController#teacherApplication | ✓ | ✓ | http c1 /internal/** permitAll |
+| POST | /internal/notifications/teacher-submission-review | InternalNotificationController#teacherSubmissionReview | ✓ | ✓ | http c1 /internal/** permitAll |
+| POST | /internal/notifications/welcome | InternalNotificationController#welcome | ✓ | ✓ | http c1 /internal/** permitAll |
