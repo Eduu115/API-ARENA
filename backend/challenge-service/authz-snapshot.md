@@ -9,26 +9,26 @@ Legend: ✓ allowed · ✗ denied · ? depends on arguments or identity · ! nee
 
 | Method | Path | Handler | anon | auth | ROLE_ADMIN | ROLE_TEACHER | Why |
 |---|---|---|---|---|---|---|---|
-| GET | /actuator | actuator:links | ✗ | ✓ | ✓ | ✓ | http c1#16 authenticated |
-| GET | /actuator/health | actuator:health | ✓ | ✓ | ✓ | ✓ | http c1#12 permitAll |
-| GET | /actuator/health/** | actuator:health | ✗ | ✓ | ✓ | ✓ | http c1#16 authenticated |
-| GET | /actuator/info | actuator:info | ✓ | ✓ | ✓ | ✓ | http c1#13 permitAll |
-| GET | /api/categories | CategoryController#getAllCategories | ✓ | ✓ | ✓ | ✓ | http c1#8 permitAll |
-| POST | /api/categories | CategoryController#createCategory | ✗ | ✗ | ✓ | ✓ | http c1#8 permitAll · @PreAuthorize(hasAnyRole('TEACHER', 'ADMIN')) |
-| GET | /api/categories/all | CategoryController#getAllCategoriesIncludingInactive | ✗ | ✗ | ✓ | ✓ | http c1#8 permitAll · @PreAuthorize(hasAnyRole('TEACHER', 'ADMIN')) |
-| GET | /api/categories/slug/{slug} | CategoryController#getCategoryBySlug | ✓ | ✓ | ✓ | ✓ | http c1#8 permitAll |
-| GET | /api/categories/{id} | CategoryController#getCategoryById | ✓ | ✓ | ✓ | ✓ | http c1#8 permitAll |
-| PUT | /api/categories/{id} | CategoryController#updateCategory | ✗ | ✗ | ✓ | ✗ | http c1#8 permitAll · @PreAuthorize(hasRole('ADMIN')) |
-| DELETE | /api/categories/{id} | CategoryController#deleteCategory | ✗ | ✗ | ✓ | ✗ | http c1#8 permitAll · @PreAuthorize(hasRole('ADMIN')) |
-| GET | /api/challenges | ChallengeController#getAllChallenges | ✓ | ✓ | ✓ | ✓ | http c1#1 permitAll |
-| POST | /api/challenges | ChallengeController#createChallenge | ✗ | ✗ | ✓ | ✓ | http c1#1 permitAll · @PreAuthorize(hasAnyRole('TEACHER', 'ADMIN')) |
-| GET | /api/challenges/categories | ChallengeController#getAllCategories | ✓ | ✓ | ✓ | ✓ | http c1#2 permitAll |
-| GET | /api/challenges/featured | ChallengeController#getFeaturedChallenges | ✓ | ✓ | ✓ | ✓ | http c1#2 permitAll |
-| GET | /api/challenges/mine | ChallengeController#getMyChallenges | ✗ | ✗ | ✓ | ✓ | http c1#2 permitAll · @PreAuthorize(hasAnyRole('TEACHER', 'ADMIN')) |
-| GET | /api/challenges/slug/{slug} | ChallengeController#getChallengeBySlug | ✓ | ✓ | ✓ | ✓ | http c1#5 permitAll |
-| GET | /api/challenges/slug/{slug}/preview | ChallengeController#getChallengePreviewBySlug | ✓ | ✓ | ✓ | ✓ | http c1#4 permitAll |
-| GET | /api/challenges/{id} | ChallengeController#getChallengeById | ✓ | ✓ | ✓ | ✓ | http c1#2 permitAll |
-| PUT | /api/challenges/{id} | ChallengeController#updateChallenge | ✗ | ✗ | ✓ | ✓ | http c1#2 permitAll · @PreAuthorize(hasAnyRole('TEACHER', 'ADMIN')) |
-| DELETE | /api/challenges/{id} | ChallengeController#deleteChallenge | ✗ | ✗ | ✓ | ✓ | http c1#2 permitAll · @PreAuthorize(hasAnyRole('TEACHER', 'ADMIN')) |
-| GET | /api/challenges/{id}/preview | ChallengeController#getChallengePreviewById | ✓ | ✓ | ✓ | ✓ | http c1#3 permitAll |
-| GET | /api/challenges/{id}/specs | ChallengeController#getChallengeSpecsById | ✗ | ✓ | ✓ | ✓ | http c1#16 authenticated · @PreAuthorize(isAuthenticated()) |
+| GET | /actuator | actuator:links | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| GET | /actuator/health | actuator:health | ✓ | ✓ | ✓ | ✓ | http c1 /actuator/health permitAll |
+| GET | /actuator/health/** | actuator:health | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated |
+| GET | /actuator/info | actuator:info | ✓ | ✓ | ✓ | ✓ | http c1 /actuator/info permitAll |
+| GET | /api/categories | CategoryController#getAllCategories | ✓ | ✓ | ✓ | ✓ | http c1 /api/categories/** permitAll |
+| POST | /api/categories | CategoryController#createCategory | ✗ | ✗ | ✓ | ✓ | http c1 /api/categories/** permitAll · @PreAuthorize(hasAnyRole('TEACHER', 'ADMIN')) |
+| GET | /api/categories/all | CategoryController#getAllCategoriesIncludingInactive | ✗ | ✗ | ✓ | ✓ | http c1 /api/categories/** permitAll · @PreAuthorize(hasAnyRole('TEACHER', 'ADMIN')) |
+| GET | /api/categories/slug/{slug} | CategoryController#getCategoryBySlug | ✓ | ✓ | ✓ | ✓ | http c1 /api/categories/** permitAll |
+| GET | /api/categories/{id} | CategoryController#getCategoryById | ✓ | ✓ | ✓ | ✓ | http c1 /api/categories/** permitAll |
+| PUT | /api/categories/{id} | CategoryController#updateCategory | ✗ | ✗ | ✓ | ✗ | http c1 /api/categories/** permitAll · @PreAuthorize(hasRole('ADMIN')) |
+| DELETE | /api/categories/{id} | CategoryController#deleteCategory | ✗ | ✗ | ✓ | ✗ | http c1 /api/categories/** permitAll · @PreAuthorize(hasRole('ADMIN')) |
+| GET | /api/challenges | ChallengeController#getAllChallenges | ✓ | ✓ | ✓ | ✓ | http c1 /api/challenges permitAll |
+| POST | /api/challenges | ChallengeController#createChallenge | ✗ | ✗ | ✓ | ✓ | http c1 /api/challenges permitAll · @PreAuthorize(hasAnyRole('TEACHER', 'ADMIN')) |
+| GET | /api/challenges/categories | ChallengeController#getAllCategories | ✓ | ✓ | ✓ | ✓ | http c1 /api/challenges/{id} permitAll |
+| GET | /api/challenges/featured | ChallengeController#getFeaturedChallenges | ✓ | ✓ | ✓ | ✓ | http c1 /api/challenges/{id} permitAll |
+| GET | /api/challenges/mine | ChallengeController#getMyChallenges | ✗ | ✗ | ✓ | ✓ | http c1 /api/challenges/{id} permitAll · @PreAuthorize(hasAnyRole('TEACHER', 'ADMIN')) |
+| GET | /api/challenges/slug/{slug} | ChallengeController#getChallengeBySlug | ✓ | ✓ | ✓ | ✓ | http c1 /api/challenges/slug/{slug} permitAll |
+| GET | /api/challenges/slug/{slug}/preview | ChallengeController#getChallengePreviewBySlug | ✓ | ✓ | ✓ | ✓ | http c1 /api/challenges/slug/*/preview permitAll |
+| GET | /api/challenges/{id} | ChallengeController#getChallengeById | ✓ | ✓ | ✓ | ✓ | http c1 /api/challenges/{id} permitAll |
+| PUT | /api/challenges/{id} | ChallengeController#updateChallenge | ✗ | ✗ | ✓ | ✓ | http c1 /api/challenges/{id} permitAll · @PreAuthorize(hasAnyRole('TEACHER', 'ADMIN')) |
+| DELETE | /api/challenges/{id} | ChallengeController#deleteChallenge | ✗ | ✗ | ✓ | ✓ | http c1 /api/challenges/{id} permitAll · @PreAuthorize(hasAnyRole('TEACHER', 'ADMIN')) |
+| GET | /api/challenges/{id}/preview | ChallengeController#getChallengePreviewById | ✓ | ✓ | ✓ | ✓ | http c1 /api/challenges/*/preview permitAll |
+| GET | /api/challenges/{id}/specs | ChallengeController#getChallengeSpecsById | ✗ | ✓ | ✓ | ✓ | http c1 any request authenticated · @PreAuthorize(isAuthenticated()) |

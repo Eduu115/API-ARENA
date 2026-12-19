@@ -9,11 +9,11 @@ Legend: ✓ allowed · ✗ denied · ? depends on arguments or identity · ! nee
 
 | Method | Path | Handler | anon | auth | Why |
 |---|---|---|---|---|---|
-| GET | /actuator | actuator:links | ✗ | ✓ | http c1#9 authenticated |
-| GET | /actuator/health | actuator:health | ✓ | ✓ | http c1#4 permitAll |
-| GET | /actuator/health/** | actuator:health | ✗ | ✓ | http c1#9 authenticated |
-| GET | /actuator/info | actuator:info | ✓ | ✓ | http c1#5 permitAll |
-| POST | /internal/sandbox/build | SandboxController#build | ✓ | ✓ | http c1#8 permitAll |
-| GET | /internal/sandbox/metrics/{containerId} | SandboxController#metrics | ✓ | ✓ | http c1#8 permitAll |
-| GET | /internal/sandbox/status/{submissionId} | SandboxController#status | ✓ | ✓ | http c1#8 permitAll |
-| POST | /internal/sandbox/stop/{submissionId} | SandboxController#stop | ✓ | ✓ | http c1#8 permitAll |
+| GET | /actuator | actuator:links | ✗ | ✓ | http c1 any request authenticated |
+| GET | /actuator/health | actuator:health | ✓ | ✓ | http c1 /actuator/health permitAll |
+| GET | /actuator/health/** | actuator:health | ✗ | ✓ | http c1 any request authenticated |
+| GET | /actuator/info | actuator:info | ✓ | ✓ | http c1 /actuator/info permitAll |
+| POST | /internal/sandbox/build | SandboxController#build | ✓ | ✓ | http c1 /internal/** permitAll |
+| GET | /internal/sandbox/metrics/{containerId} | SandboxController#metrics | ✓ | ✓ | http c1 /internal/** permitAll |
+| GET | /internal/sandbox/status/{submissionId} | SandboxController#status | ✓ | ✓ | http c1 /internal/** permitAll |
+| POST | /internal/sandbox/stop/{submissionId} | SandboxController#stop | ✓ | ✓ | http c1 /internal/** permitAll |

@@ -7,8 +7,8 @@ Legend: ✓ allowed · ✗ denied · ? depends on arguments or identity · ! nee
 
 | Method | Path | Handler | anon | auth | Why |
 |---|---|---|---|---|---|
-| GET | /actuator | actuator:links | ✗ | ✓ | http c1#9 authenticated |
-| GET | /actuator/health | actuator:health | ✓ | ✓ | http c1#5 permitAll |
-| GET | /actuator/health/** | actuator:health | ✗ | ✓ | http c1#9 authenticated |
-| GET | /actuator/info | actuator:info | ✓ | ✓ | http c1#6 permitAll |
-| POST | /internal/ai-review/analyze | AiReviewController#analyze | ✓ | ✓ | http c1#1 permitAll |
+| GET | /actuator | actuator:links | ✗ | ✓ | http c1 any request authenticated |
+| GET | /actuator/health | actuator:health | ✓ | ✓ | http c1 /actuator/health permitAll |
+| GET | /actuator/health/** | actuator:health | ✗ | ✓ | http c1 any request authenticated |
+| GET | /actuator/info | actuator:info | ✓ | ✓ | http c1 /actuator/info permitAll |
+| POST | /internal/ai-review/analyze | AiReviewController#analyze | ✓ | ✓ | http c1 /internal/** permitAll |
