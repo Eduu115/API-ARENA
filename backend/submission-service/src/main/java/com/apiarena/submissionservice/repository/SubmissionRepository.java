@@ -18,6 +18,11 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
 
     List<Submission> findByUserIdOrderByCreatedAtDesc(Long userId);
 
+    @Query("SELECT s.id FROM Submission s WHERE s.status IN :statuses AND s.createdAt < :before ORDER BY s.createdAt, s.id")
+    List<Long> findIdsByStatusInAndCreatedAtBefore(
+            @Param("statuses") Collection<Submission.Status> statuses,
+            @Param("before") LocalDateTime before);
+
     List<Submission> findByZipFilePathIsNotNullAndCreatedAtBefore(LocalDateTime cutoff);
 
     List<Submission> findByUserIdInOrderByCreatedAtDesc(List<Long> userIds);
