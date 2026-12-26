@@ -490,12 +490,36 @@ public class SandboxService {
         return false;
     }
 
-    private String defaultCandidateDockerfile() {
+    /**
+     * The {@code deps} stage holds the usual Spring dependencies already downloaded. It never sees
+     * candidate files, and each build works on its own copy of the layer, so an untrusted pom cannot
+     * poison the repository of the next one (a shared cache mount on ~/.m2 would allow that).
+     *
+     * MAVEN_OPTS matters as much as the layer: Maven sees every host thread but the builder only gets
+     * 2 CPUs, and it spent the build throttled (two at once: 39 s without these flags, 8 s with them).
+     *
+     * ponytail: two fixed Spring Boot versions (the ones in examples/). Any other version still
+     * builds, it just downloads what is missing; add it to the list when students move on.
+     */
+    static String defaultCandidateDockerfile() {
         return """
-                FROM maven:3.9-eclipse-temurin-21-alpine AS build
+                FROM maven:3.9-eclipse-temurin-21-alpine AS deps
+                WORKDIR /seed
+                RUN mkdir -p src/main/java && echo 'public class Seed { public static void main(String[] a) {} }' > src/main/java/Seed.java \\
+                 && for v in 3.2.5 3.5.10; do \\
+                      { echo '<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId>'; \\
+                        echo "<version>$v</version><relativePath/></parent><groupId>seed</groupId><artifactId>seed</artifactId><version>1</version>"; \\
+                        echo '<properties><java.version>21</java.version></properties><dependencies>'; \\
+                        for s in web validation data-jpa security websocket actuator test; do \\
+                          echo "<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-$s</artifactId></dependency>"; done; \\
+                        echo '<dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId></dependency>'; \\
+                        echo '<dependency><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId></dependency>'; \\
+                        echo '</dependencies><build><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins></build></project>'; \\
+                      } > pom.xml && mvn -B -q -DskipTests clean package || exit 1; done
+                FROM deps AS build
+                ENV MAVEN_OPTS="-XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Xmx512m"
                 WORKDIR /src
                 COPY pom.xml .
-                RUN mvn -B -DskipTests dependency:go-offline
                 COPY src ./src
                 RUN mvn -B -DskipTests package
                 FROM eclipse-temurin:21-jre-alpine
