@@ -3,10 +3,14 @@ package com.apiarena.testingservice.model.services;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +32,9 @@ import com.apiarena.testingservice.model.dto.TestResultDTO;
 import com.apiarena.testingservice.model.dto.TestSuiteResultDTO;
 import com.apiarena.testingservice.model.entities.TestResult;
 import com.apiarena.testingservice.repository.TestResultRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
 public class TestingService {
@@ -44,6 +51,11 @@ public class TestingService {
             {"GET",  "/api/items/999", "404", null},
     };
 
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    /** {@code {code}} in a path or body: filled with what an earlier response of the same run returned. */
+    private static final Pattern PLACEHOLDER = Pattern.compile("\\{([A-Za-z][A-Za-z0-9_]*)}");
+
     private static final int MAX_CORRECTNESS = 600;
     private static final int MAX_PERFORMANCE = 200;
     private static final int MAX_DESIGN = 200;
@@ -58,7 +70,7 @@ public class TestingService {
     public TestSuiteResultDTO runFunctionalTests(RunTestsRequest request) {
         log.info("Running functional HTTP tests for submission {}", request.getSubmissionId());
         testResultRepository.deleteBySubmissionId(request.getSubmissionId());
-        List<TestResult> results = runFunctionalHttpTests(request);
+        List<TestResult> results = runFunctionalHttpTests(request, new HashMap<>());
         testResultRepository.saveAll(results);
         return buildSuiteResult(request.getSubmissionId(), results);
     }
@@ -67,7 +79,7 @@ public class TestingService {
     public TestSuiteResultDTO runPerformanceTests(RunTestsRequest request) {
         log.info("Running performance HTTP tests for submission {}", request.getSubmissionId());
         testResultRepository.deleteBySubmissionId(request.getSubmissionId());
-        List<TestResult> results = runPerformanceHttpTests(request);
+        List<TestResult> results = runPerformanceHttpTests(request, new HashMap<>());
         testResultRepository.saveAll(results);
         return buildSuiteResult(request.getSubmissionId(), results);
     }
@@ -76,7 +88,7 @@ public class TestingService {
     public TestSuiteResultDTO runDesignAnalysis(DesignAnalysisRequest request) {
         log.info("Running design HTTP checks for submission {}", request.getSubmissionId());
         testResultRepository.deleteBySubmissionId(request.getSubmissionId());
-        List<TestResult> results = runDesignHttpChecks(request);
+        List<TestResult> results = runDesignHttpChecks(request, true, new HashMap<>());
         testResultRepository.saveAll(results);
         return buildSuiteResult(request.getSubmissionId(), results);
     }
@@ -86,14 +98,17 @@ public class TestingService {
         log.info("Running full HTTP test suite for submission {}", request.getSubmissionId());
         testResultRepository.deleteBySubmissionId(request.getSubmissionId());
         List<TestResult> all = new ArrayList<>();
-        all.addAll(runFunctionalHttpTests(request));
-        all.addAll(runPerformanceHttpTests(request));
-        all.addAll(runDesignHttpChecks(buildDesignRequest(request)));
+        Map<String, String> returned = new HashMap<>();
+        all.addAll(runFunctionalHttpTests(request, returned));
+        all.addAll(runPerformanceHttpTests(request, returned));
+        List<EndpointSpec> specs = resolveEndpointSpecs(request.getTestSuite());
+        boolean listExpected = specs.stream().anyMatch(ep -> expectsList(ep, specs));
+        all.addAll(runDesignHttpChecks(buildDesignRequest(request, specs), listExpected, returned));
         testResultRepository.saveAll(all);
         return buildSuiteResult(request.getSubmissionId(), all);
     }
 
-    private List<TestResult> runFunctionalHttpTests(RunTestsRequest request) {
+    private List<TestResult> runFunctionalHttpTests(RunTestsRequest request, Map<String, String> returned) {
         String base = normalizeBaseUrl(request.getContainerUrl());
         Long sid = request.getSubmissionId();
 
@@ -104,24 +119,25 @@ public class TestingService {
         List<TestResult> results = new ArrayList<>();
         for (EndpointSpec ep : specs) {
             String method = ep.method();
-            String path = ep.path();
+            String path = fillPlaceholders(ep.path(), returned);
             int expected = ep.expectStatus();
-            String body = ep.body();
+            String body = fillPlaceholders(ep.body(), returned);
 
             long t0 = System.nanoTime();
             try {
-                ResponseEntity<String> resp = exchange(base, method, path, body);
+                ResponseEntity<String> resp = exchange(base, method, path, body, returned);
                 long ms = (System.nanoTime() - t0) / 1_000_000L;
                 int actual = resp.getStatusCode().value();
-                boolean statusOk = actual == expected;
+                boolean statusOk = statusMatches(expected, actual);
                 String responseBody = resp.getBody();
+                rememberReturnedValues(responseBody, returned);
 
                 int score;
                 if (!statusOk) {
                     score = 0;
                 } else {
                     score = correctnessPointsForLatency(ms, perTestMax);
-                    if (shouldValidateListJson(method, path) && responseBody != null) {
+                    if (expectsList(ep, specs) && responseBody != null) {
                         if (!bodyLooksLikeJsonArray(responseBody)) {
                             score = Math.max(0, (int) Math.round(score * 0.45));
                         }
@@ -178,13 +194,8 @@ public class TestingService {
         return results;
     }
 
-    private DesignAnalysisRequest buildDesignRequest(RunTestsRequest request) {
-        List<EndpointSpec> specs = resolveEndpointSpecs(request.getTestSuite());
-        String probe = specs.stream()
-                .filter(s -> "GET".equalsIgnoreCase(s.method()) && shouldValidateListJson(s.method(), s.path()))
-                .map(EndpointSpec::path)
-                .findFirst()
-                .orElse("/api/items");
+    private DesignAnalysisRequest buildDesignRequest(RunTestsRequest request, List<EndpointSpec> specs) {
+        String probe = samplePath(specs);
         DesignAnalysisRequest d = new DesignAnalysisRequest();
         d.setSubmissionId(request.getSubmissionId());
         d.setContainerUrl(request.getContainerUrl());
@@ -208,12 +219,60 @@ public class TestingService {
         return (int) Math.round(maxPoints * weighted);
     }
 
-    private static boolean shouldValidateListJson(String method, String path) {
-        if (!"GET".equalsIgnoreCase(method) || path == null) {
+    /**
+     * A GET is a collection when the challenge also reads or creates single elements under it
+     * ({@code /books} next to {@code /books/{id}} or {@code POST /books}). Anything else
+     * ({@code /ping}, {@code /api/stats}, {@code /api/auth/me}) may answer with an object.
+     */
+    private static boolean expectsList(EndpointSpec ep, List<EndpointSpec> specs) {
+        if (!"GET".equalsIgnoreCase(ep.method()) || ep.path().matches(".*/(\\d+|\\{\\w+})$")) {
             return false;
         }
-        String p = path.trim();
-        return !p.matches(".*/\\d+$");
+        return specs.stream().anyMatch(other ->
+                ("POST".equalsIgnoreCase(other.method()) && other.path().equals(ep.path()))
+                        || other.path().matches(Pattern.quote(ep.path()) + "/(\\d+|\\{\\w+})(/.*)?"));
+    }
+
+    /** GET used for the performance and design samples: a collection if there is one, never a redirect. */
+    private static String samplePath(List<EndpointSpec> specs) {
+        return specs.stream()
+                .filter(ep -> expectsList(ep, specs))
+                .findFirst()
+                .or(() -> specs.stream()
+                        .filter(ep -> "GET".equalsIgnoreCase(ep.method()) && ep.expectStatus() == 200)
+                        .findFirst())
+                .map(EndpointSpec::path)
+                .orElse("/api/items");
+    }
+
+    /** Any redirect satisfies an expected redirect: 301, 302, 307 and 308 all send the client there. */
+    private static boolean statusMatches(int expected, int actual) {
+        return actual == expected || (expected / 100 == 3 && actual / 100 == 3);
+    }
+
+    private static String fillPlaceholders(String text, Map<String, String> returned) {
+        if (text == null) {
+            return null;
+        }
+        return PLACEHOLDER.matcher(text).replaceAll(m -> Matcher.quoteReplacement(
+                returned.getOrDefault(m.group(1), m.group())));
+    }
+
+    /** Keeps the top-level scalars of a JSON object response, so later requests can use them. */
+    private static void rememberReturnedValues(String body, Map<String, String> returned) {
+        if (body == null || !body.trim().startsWith("{")) {
+            return;
+        }
+        try {
+            JsonNode json = JSON.readTree(body);
+            json.fields().forEachRemaining(field -> {
+                if (field.getValue().isValueNode() && !field.getValue().isNull()) {
+                    returned.put(field.getKey(), field.getValue().asText());
+                }
+            });
+        } catch (JsonProcessingException e) {
+            log.debug("Response is not valid JSON, nothing to remember: {}", e.getMessage());
+        }
     }
 
     private static boolean bodyLooksLikeJsonArray(String body) {
@@ -221,9 +280,19 @@ public class TestingService {
         return b.startsWith("[");
     }
 
-    private ResponseEntity<String> exchange(String base, String method, String path, String jsonBody) {
+    private ResponseEntity<String> exchange(String base, String method, String path, String jsonBody,
+            Map<String, String> returned) {
+        Matcher missing = PLACEHOLDER.matcher(path);
+        if (missing.find()) {
+            throw new IllegalArgumentException(
+                    "No earlier response returned \"" + missing.group(1) + "\", needed for " + path);
+        }
         URI uri = URI.create(base + path);
         HttpHeaders headers = new HttpHeaders();
+        String token = returned.getOrDefault("accessToken", returned.get("token"));
+        if (token != null && token.matches("[\\x21-\\x7e]+")) {
+            headers.setBearerAuth(token);
+        }
         headers.setAccept(List.of(MediaType.APPLICATION_JSON, MediaType.ALL));
         HttpMethod httpMethod = HttpMethod.valueOf(method);
         HttpEntity<String> entity;
@@ -298,6 +367,9 @@ public class TestingService {
             log.warn("Challenge endpoint list produced no HTTP cases; using default suite");
             return def;
         }
+        // Deletes go last (stable sort): a correct API must not fail PATCH /todos/1 because
+        // DELETE /todos/1 happens to be listed before it.
+        out.sort(Comparator.comparing(ep -> "DELETE".equals(ep.method())));
         log.info("Running {} functional HTTP cases from challenge definition", out.size());
         return out;
     }
@@ -382,7 +454,7 @@ public class TestingService {
         return "{\"name\":\"updated\"}";
     }
 
-    private List<TestResult> runPerformanceHttpTests(RunTestsRequest request) {
+    private List<TestResult> runPerformanceHttpTests(RunTestsRequest request, Map<String, String> returned) {
         String base = normalizeBaseUrl(request.getContainerUrl());
         Long sid = request.getSubmissionId();
         List<TestResult> results = new ArrayList<>();
@@ -400,7 +472,7 @@ public class TestingService {
             }
         }
 
-        String path = resolvePerformanceSamplePath(request.getTestSuite());
+        String path = fillPlaceholders(samplePath(resolveEndpointSpecs(request.getTestSuite())), returned);
         int warmup = 3;
         int samples = 40;
         long totalMs = 0;
@@ -409,8 +481,7 @@ public class TestingService {
         try {
             for (int i = 0; i < warmup + samples; i++) {
                 long t0 = System.nanoTime();
-                ResponseEntity<String> resp = restTemplate.exchange(
-                        URI.create(base + path), HttpMethod.GET, new HttpEntity<>(new HttpHeaders()), String.class);
+                ResponseEntity<String> resp = exchange(base, "GET", path, null, returned);
                 long ms = (System.nanoTime() - t0) / 1_000_000L;
                 if (i >= warmup) {
                     totalMs += ms;
@@ -447,19 +518,6 @@ public class TestingService {
         return results;
     }
 
-    private String resolvePerformanceSamplePath(Map<String, Object> testSuite) {
-        List<EndpointSpec> specs = resolveEndpointSpecs(testSuite);
-        return specs.stream()
-                .filter(s -> "GET".equalsIgnoreCase(s.method()) && shouldValidateListJson("GET", s.path()))
-                .map(EndpointSpec::path)
-                .findFirst()
-                .orElseGet(() -> specs.stream()
-                        .filter(s -> "GET".equalsIgnoreCase(s.method()))
-                        .map(EndpointSpec::path)
-                        .findFirst()
-                        .orElse("/api/items"));
-    }
-
     /**
      * Higher score when value is lower than target (latency-style); 0..maxPoints.
      */
@@ -493,18 +551,17 @@ public class TestingService {
         return tr;
     }
 
-    private List<TestResult> runDesignHttpChecks(DesignAnalysisRequest request) {
+    private List<TestResult> runDesignHttpChecks(DesignAnalysisRequest request, boolean listExpected,
+            Map<String, String> returned) {
         String base = normalizeBaseUrl(request.getContainerUrl());
         Long sid = request.getSubmissionId();
         List<TestResult> results = new ArrayList<>();
         int perCheck = 40;
-        String probePath = request.getProbeGetPath() != null && !request.getProbeGetPath().isBlank()
-                ? request.getProbeGetPath() : "/api/items";
+        String probePath = fillPlaceholders(request.getProbeGetPath() != null && !request.getProbeGetPath().isBlank()
+                ? request.getProbeGetPath() : "/api/items", returned);
 
         try {
-            ResponseEntity<String> r = restTemplate.exchange(
-                    URI.create(base + probePath), HttpMethod.GET,
-                    new HttpEntity<>(new HttpHeaders()), String.class);
+            ResponseEntity<String> r = exchange(base, "GET", probePath, null, returned);
 
             String ct = r.getHeaders().getFirst(HttpHeaders.CONTENT_TYPE);
             boolean jsonCt = ct != null && ct.toLowerCase(Locale.ROOT).contains("json");
@@ -514,8 +571,9 @@ public class TestingService {
             String body = r.getBody() != null ? r.getBody() : "";
             boolean looksArray = body.trim().startsWith("[");
             boolean validJson = looksArray || body.trim().startsWith("{");
-            int arrScore = looksArray ? perCheck : (validJson ? 18 : 0);
-            results.add(designGraded(sid, "List response JSON array", "[…]",
+            int arrScore = looksArray || (validJson && !listExpected) ? perCheck : (validJson ? 18 : 0);
+            results.add(designGraded(sid, listExpected ? "List response JSON array" : "JSON response body",
+                    listExpected ? "[…]" : "{…}",
                     body.length() > 200 ? body.substring(0, 200) + "…" : body, arrScore, perCheck));
 
             boolean smallPayload = body.length() < 500_000;
