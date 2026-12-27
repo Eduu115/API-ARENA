@@ -291,6 +291,9 @@ services:
     environment:
       DOCKER_TLS_CERTDIR: ""
       DOCKER_HOST: unix:///var/run/dind/docker.sock
+      # Bump when entrypoint.sh changes: it is a bind mount, so Compose would keep the
+      # old container, with the old firewall rules, running.
+      ENTRYPOINT_REVISION: "2"
       TINI_SUBREAPER: "1"
     volumes:
       - ./docker/sandbox-dind/entrypoint.sh:/sandbox-dind-entrypoint.sh:ro
@@ -645,7 +648,7 @@ services:
 # Fixed 10.x subnets (homelab rule): the default pools are exhausted, and a network
 # that once picked 192.168.0.0/20 took every site down. nginx-proxy joins
 # apiarena-network by name. Candidates run inside sandbox-dind on its own internal
-# bridge (apiarena-candidates-internal, created by sandbox-service), and the DinD
+# bridges (one per candidate, created by sandbox-service), and the DinD
 # egress fence drops 10.0.0.0/8, so they cannot reach this network. Changing the
 # subnet of an existing network needs nginx-proxy disconnected and
 # `docker compose down` first (see the PR).

@@ -4,9 +4,11 @@
 # - The Docker API listens only on a unix socket shared (by volume) with
 #   sandbox-service. There is no TCP listener: candidate code, BuildKit RUN
 #   steps and other containers on the Compose network cannot reach the daemon.
-# - Candidates and BuildKit can reach the internet (Maven Central, base images)
-#   but cannot open connections to private ranges (the Compose network with
-#   postgres/redis/mongo/kafka, the LAN, Tailscale) nor to this container.
+# - BuildKit (default bridge) can reach the internet (Maven Central, base images)
+#   but not private ranges (the Compose network with postgres/redis/mongo/kafka,
+#   the LAN, Tailscale) nor this container.
+# - Running candidates (user-defined bridges, br-*) cannot open any connection:
+#   not to the internet, not to each other.
 #   Inbound traffic from testing-service to published candidate ports is
 #   unaffected: replies are ESTABLISHED and leave through the bridge, not eth*.
 set -eu
@@ -42,10 +44,11 @@ fi
 for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16; do
     "$IPT" -I DOCKER-USER -o eth+ -d "$net" -m conntrack --ctstate NEW -j DROP
 done
+"$IPT" -I DOCKER-USER -i br-+ -m conntrack --ctstate NEW -j DROP
 for bridge in docker0 br-+; do
     "$IPT" -I INPUT -i "$bridge" -m conntrack --ctstate NEW -j DROP
 done
-echo "sandbox-dind: API on unix://$SOCK only; candidate egress to private ranges blocked ($IPT)"
+echo "sandbox-dind: API on unix://$SOCK only; builds reach only the internet, candidates nothing ($IPT)"
 
 # wait returns as soon as a signal arrives: keep waiting until dockerd exits.
 while kill -0 "$DOCKERD" 2>/dev/null; do
