@@ -2,6 +2,8 @@ package com.apiarena.testingservice.model.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
@@ -11,11 +13,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestTemplate;
 
 import com.apiarena.testingservice.config.RestTemplateConfig;
 import com.apiarena.testingservice.model.dto.RunTestsRequest;
@@ -87,6 +92,25 @@ class ChallengeGradingTest {
                 Map.of("method", "GET", "path", "/api/todos"),
                 Map.of("method", "DELETE", "path", "/api/todos/{id}"),
                 Map.of("method", "PATCH", "path", "/api/todos/{id}/complete"))));
+    }
+
+    @Test
+    void anEndlessResponseIsCutInsteadOfFillingTheMemory() {
+        AtomicLong sent = new AtomicLong();
+        candidate.createContext("/endless", ex -> {
+            ex.sendResponseHeaders(500, 0); // error bodies are read too, by the error handler
+            byte[] chunk = new byte[64 * 1024];
+            try (var out = ex.getResponseBody()) {
+                while (sent.addAndGet(chunk.length) < 200_000_000L) {
+                    out.write(chunk);
+                }
+            }
+        });
+        RestTemplate client = new RestTemplateConfig().restTemplate();
+
+        assertThrows(ResourceAccessException.class, () -> client.getForEntity(
+                "http://127.0.0.1:" + candidate.getAddress().getPort() + "/endless", String.class));
+        assertTrue(sent.get() < 50_000_000L, "read " + sent.get() + " bytes");
     }
 
     @Test
