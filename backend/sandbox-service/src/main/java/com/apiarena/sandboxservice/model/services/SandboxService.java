@@ -1,9 +1,11 @@
 package com.apiarena.sandboxservice.model.services;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.Reader;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -25,6 +27,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.unit.DataSize;
 
 import jakarta.annotation.PostConstruct;
 
@@ -39,8 +42,10 @@ public class SandboxService {
     private static final Logger log = LoggerFactory.getLogger(SandboxService.class);
 
     private static final int PROCESS_CANDIDATE_PORT = 9100;
-    private static final int MAVEN_TIMEOUT_MIN = 12;
     private static final int STARTUP_WAIT_SEC = 90;
+    /** Characters of command output kept (the last ones: that is where the error is). */
+    private static final int MAX_OUTPUT_CHARS = 1_000_000;
+    private static final int EXIT_STOPPED = 124;
 
     /** Any HTTP response (even 4xx/5xx) on these paths means the JVM is serving HTTP. */
     private static final String[] READINESS_PATHS = {
@@ -85,7 +90,11 @@ public class SandboxService {
     @Value("${sandbox.allow-process-mode:false}")
     private boolean allowProcessMode;
 
-    /** Bridge network created inside the dedicated DinD daemon (not the host Compose network). */
+    /**
+     * Prefix of the networks created inside the dedicated DinD daemon (not the host Compose network).
+     * Each candidate gets its own: on a shared bridge they reach each other without going through the
+     * DinD firewall, unless the host loads br_netfilter.
+     */
     @Value("${sandbox.dind.network:apiarena-candidates-internal}")
     private String dindNetwork;
 
@@ -126,6 +135,13 @@ public class SandboxService {
 
     @Value("${sandbox.buildx.keep-storage:2gb}")
     private String buildxKeepStorage;
+
+    @Value("${sandbox.build.timeout:5m}")
+    private Duration buildTimeout = Duration.ofMinutes(5);
+
+    /** Disk that may disappear while a build runs before the build is stopped. */
+    @Value("${sandbox.build.max-disk:4GB}")
+    private DataSize buildMaxDisk = DataSize.ofGigabytes(4);
 
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(3))
@@ -233,12 +249,12 @@ public class SandboxService {
             }, "maven-out-" + submissionId);
             mvnDrain.start();
 
-            boolean finished = mvnProcess.waitFor(MAVEN_TIMEOUT_MIN, TimeUnit.MINUTES);
+            boolean finished = mvnProcess.waitFor(buildTimeout.toSeconds(), TimeUnit.SECONDS);
             mvnDrain.join(5000);
             buildLog.append(mvnBuffer);
             if (!finished) {
                 mvnProcess.destroyForcibly();
-                buildLog.append("[BUILD] ERROR: Maven timed out after ").append(MAVEN_TIMEOUT_MIN).append(" minutes\n");
+                buildLog.append("[BUILD] ERROR: Maven timed out after ").append(buildTimeout.toMinutes()).append(" minutes\n");
                 return failExecution(execution, buildLog.toString(), "Maven build timed out");
             }
             if (mvnProcess.exitValue() != 0) {
@@ -334,8 +350,7 @@ public class SandboxService {
             // Always use the server-controlled Dockerfile; never accept a caller-supplied one.
             Files.writeString(dockerfile, defaultCandidateDockerfile(), StandardCharsets.UTF_8);
 
-            runDockerCommand(List.of("docker", "rm", "-f", containerName), workDir, 10, false);
-            ensureCandidateNetwork(workDir);
+            removeCandidate(workDir, submissionId, null);
 
             ensureBuildxBuilder(projectRoot);
             // buildx docker-container driver: memory/CPU capped; --load into host daemon for docker run.
@@ -348,7 +363,7 @@ public class SandboxService {
                             "-f", dockerfile.toString(),
                             projectRoot.toString()),
                     projectRoot,
-                    MAVEN_TIMEOUT_MIN * 60,
+                    (int) buildTimeout.toSeconds(),
                     true);
             long buildElapsedMs = System.currentTimeMillis() - buildStartedMs;
             buildLog.append(buildResult.output());
@@ -356,9 +371,11 @@ public class SandboxService {
                     .append(buildxBuilderName).append(")\n");
             pruneBuildxCache(projectRoot);
             if (buildResult.exitCode() != 0) {
-                return failExecution(execution, buildLog.toString(), "Docker build failed");
+                return failExecution(execution, buildLog.toString(), buildResult.exitCode() == EXIT_STOPPED
+                        ? "Build stopped: it went over the time or disk limit" : "Docker build failed");
             }
 
+            createCandidateNetwork(workDir, submissionId);
             List<String> runCmd = new ArrayList<>();
             runCmd.add("docker");
             runCmd.add("run");
@@ -369,7 +386,7 @@ public class SandboxService {
             runCmd.add("--name");
             runCmd.add(containerName);
             runCmd.add("--network");
-            runCmd.add(dindNetwork);
+            runCmd.add(candidateNetwork(submissionId));
             // Publish container port on the DinD sidecar so testing reaches http://sandbox-dind:<hostPort>.
             runCmd.add("-p");
             runCmd.add(dindContainerPort + "");
@@ -383,6 +400,10 @@ public class SandboxService {
                 runCmd.add("--ulimit");
                 runCmd.add("nofile=" + dindNofileUlimit.trim());
             }
+            runCmd.add("--user=65534:65534");
+            // Without a cap, a candidate printing in a loop fills the host disk.
+            runCmd.add("--log-opt=max-size=10m");
+            runCmd.add("--log-opt=max-file=1");
             runCmd.add("--cap-drop=ALL");
             runCmd.add("--security-opt=no-new-privileges:true");
             runCmd.add("--read-only");
@@ -395,14 +416,13 @@ public class SandboxService {
             CommandResult runResult = runDockerCommand(runCmd, workDir, 20, true);
             buildLog.append(runResult.output());
             if (runResult.exitCode() != 0) {
-                runDockerCommand(List.of("docker", "rmi", "-f", imageName), workDir, 10, false);
+                removeCandidate(workDir, submissionId, imageName);
                 return failExecution(execution, buildLog.toString(), "Docker run failed");
             }
 
             int publishedPort = resolvePublishedPort(workDir, containerName, dindContainerPort);
             if (publishedPort <= 0) {
-                runDockerCommand(List.of("docker", "rm", "-f", containerName), workDir, 10, false);
-                runDockerCommand(List.of("docker", "rmi", "-f", imageName), workDir, 10, false);
+                removeCandidate(workDir, submissionId, imageName);
                 return failExecution(execution, buildLog.toString(),
                         "Could not resolve published port for candidate on " + dindPublishHost);
             }
@@ -421,8 +441,7 @@ public class SandboxService {
                 } catch (Exception ignored) {
                     // best-effort only
                 }
-                runDockerCommand(List.of("docker", "rm", "-f", containerName), workDir, 10, false);
-                runDockerCommand(List.of("docker", "rmi", "-f", imageName), workDir, 10, false);
+                removeCandidate(workDir, submissionId, imageName);
                 buildLog.append("[BUILD] Candidate not ready in time\n");
                 return failExecution(execution, buildLog.toString(), "Candidate API failed to start");
             }
@@ -442,7 +461,18 @@ public class SandboxService {
         } catch (Exception e) {
             log.error("Sandbox(DinD) build failed for {}", submissionId, e);
             buildLog.append("\n[BUILD] EXCEPTION: ").append(e.getMessage());
+            try {
+                removeCandidate(workDir, submissionId, imageName);
+            } catch (Exception cleanup) {
+                log.warn("Could not remove candidate {}: {}", submissionId, cleanup.getMessage());
+            }
             return failExecution(execution, buildLog.toString(), e.getMessage());
+        } finally {
+            try {
+                deleteRecursive(workDir); // up to 512 MB of extracted files
+            } catch (IOException e) {
+                log.warn("Could not delete {}: {}", workDir, e.getMessage());
+            }
         }
     }
 
@@ -470,7 +500,9 @@ public class SandboxService {
                             .timeout(Duration.ofSeconds(4))
                             .GET()
                             .build();
-                    HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
+                    // Only the status matters: the body is untrusted and could be endless.
+                    HttpResponse<InputStream> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofInputStream());
+                    resp.body().close();
                     int code = resp.statusCode();
                     if (code > 0) {
                         log.info("Candidate ready on {} — HTTP {}", path, code);
@@ -578,48 +610,81 @@ public class SandboxService {
         }
     }
 
-    private CommandResult runDockerCommand(List<String> command, Path workDir, int timeoutSeconds, boolean captureOutput)
+    /**
+     * Runs a command and stops it, with its children, when it goes over the time or disk limit. The
+     * output is read on another thread: reading it here would wait for the process with no limit.
+     *
+     * ponytail: free space is measured on the whole disk (this container and the DinD volume share
+     * it), so a greedy build also stops the one running next to it. A quota per build needs a
+     * separate filesystem for DinD.
+     */
+    CommandResult runDockerCommand(List<String> command, Path workDir, int timeoutSeconds, boolean captureOutput)
             throws IOException, InterruptedException {
         ProcessBuilder pb = new ProcessBuilder(command);
         pb.directory(workDir.toFile());
         pb.redirectErrorStream(true);
         Process p = pb.start();
-        String out = captureOutput ? readProcessOutput(p.getInputStream()) : "";
-        boolean finished = p.waitFor(timeoutSeconds, TimeUnit.SECONDS);
-        if (!finished) {
+        StringBuffer out = new StringBuffer();
+        Thread reader = Thread.ofVirtual().start(() -> drain(p.getInputStream(), out));
+
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds);
+        File disk = workDir.toFile();
+        long minFree = disk.getUsableSpace() - buildMaxDisk.toBytes();
+        String stopped = null;
+        while (stopped == null && !p.waitFor(1, TimeUnit.SECONDS)) {
+            if (System.nanoTime() > deadline) {
+                stopped = "time limit (" + timeoutSeconds + " s)";
+            } else if (disk.getUsableSpace() < minFree) {
+                stopped = "disk limit (" + buildMaxDisk.toMegabytes() + " MB)";
+            }
+        }
+        if (stopped != null) {
+            // The docker CLI runs buildx as a child: killing only the parent leaves the build going.
+            p.descendants().forEach(ProcessHandle::destroyForcibly);
             p.destroyForcibly();
-            return new CommandResult(124, out + "\n[CMD] timeout: " + String.join(" ", command));
+            log.warn("Stopped by {}: {}", stopped, String.join(" ", command));
         }
-        return new CommandResult(p.exitValue(), out);
+        reader.join(5000);
+        String output = captureOutput ? out.toString() : "";
+        return stopped == null
+                ? new CommandResult(p.exitValue(), output)
+                : new CommandResult(EXIT_STOPPED, output + "\n[CMD] Stopped: " + stopped + "\n");
     }
 
-    /** Create the in-DinD candidate bridge if missing (idempotent). */
-    private synchronized void ensureCandidateNetwork(Path workDir) throws IOException, InterruptedException {
-        if (dockerNetworkExists(workDir, dindNetwork)) {
-            return;
+    private static void drain(InputStream in, StringBuffer out) {
+        try (Reader r = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+            char[] buf = new char[8192];
+            int n;
+            while ((n = r.read(buf)) != -1) {
+                out.append(buf, 0, n);
+                if (out.length() > 2 * MAX_OUTPUT_CHARS) {
+                    out.delete(0, out.length() - MAX_OUTPUT_CHARS);
+                }
+            }
+        } catch (IOException ignored) {
+            // the process was killed
         }
-        log.info("Creating candidate Docker network '{}' inside DinD", dindNetwork);
+    }
+
+    private String candidateNetwork(Long submissionId) {
+        return dindNetwork + "-" + submissionId;
+    }
+
+    private void createCandidateNetwork(Path workDir, Long submissionId) throws IOException, InterruptedException {
         CommandResult create = runDockerCommand(
-                List.of("docker", "network", "create", dindNetwork),
-                workDir,
-                30,
-                true);
-        if (create.exitCode() != 0 && !dockerNetworkExists(workDir, dindNetwork)) {
-            throw new IllegalStateException(
-                    "Failed to create Docker network '" + dindNetwork + "': " + create.output());
+                List.of("docker", "network", "create", candidateNetwork(submissionId)), workDir, 30, true);
+        if (create.exitCode() != 0) {
+            throw new IllegalStateException("Failed to create candidate network: " + create.output());
         }
     }
 
-    private boolean dockerNetworkExists(Path workDir, String networkName) {
-        try {
-            CommandResult result = runDockerCommand(
-                    List.of("docker", "network", "inspect", networkName),
-                    workDir,
-                    10,
-                    false);
-            return result.exitCode() == 0;
-        } catch (Exception e) {
-            return false;
+    /** Removes the container, its network and, when given, its image. Missing ones are ignored. */
+    private void removeCandidate(Path workDir, Long submissionId, String imageName)
+            throws IOException, InterruptedException {
+        runDockerCommand(List.of("docker", "rm", "-f", "apiarena-candidate-" + submissionId), workDir, 20, false);
+        runDockerCommand(List.of("docker", "network", "rm", candidateNetwork(submissionId)), workDir, 20, false);
+        if (imageName != null) {
+            runDockerCommand(List.of("docker", "rmi", "-f", imageName), workDir, 20, false);
         }
     }
 
@@ -654,7 +719,7 @@ public class SandboxService {
         return -1;
     }
 
-    private record CommandResult(int exitCode, String output) {
+    record CommandResult(int exitCode, String output) {
     }
 
     private SandboxExecutionDTO fail(Long submissionId, String message) {
@@ -748,21 +813,12 @@ public class SandboxService {
         SandboxExecution execution = opt.get();
 
         if ("dind".equalsIgnoreCase(runnerMode)) {
-            if (execution.getContainerId() != null && execution.getContainerId().startsWith("apiarena-candidate-")) {
-                try {
-                    runDockerCommand(List.of("docker", "rm", "-f", execution.getContainerId()),
-                            Path.of(System.getProperty("java.io.tmpdir")), 20, false);
-                } catch (Exception e) {
-                    log.warn("Could not remove container {}: {}", execution.getContainerId(), e.getMessage());
-                }
-            }
-            if (execution.getImageName() != null && execution.getImageName().startsWith("apiarena-candidate-img-")) {
-                try {
-                    runDockerCommand(List.of("docker", "rmi", "-f", execution.getImageName()),
-                            Path.of(System.getProperty("java.io.tmpdir")), 20, false);
-                } catch (Exception e) {
-                    log.debug("Could not remove image {}: {}", execution.getImageName(), e.getMessage());
-                }
+            String image = execution.getImageName();
+            try {
+                removeCandidate(Path.of(System.getProperty("java.io.tmpdir")), submissionId,
+                        image != null && image.startsWith("apiarena-candidate-img-") ? image : null);
+            } catch (Exception e) {
+                log.warn("Could not remove candidate {}: {}", submissionId, e.getMessage());
             }
         } else {
             Process p = processRegistry.get(submissionId);
