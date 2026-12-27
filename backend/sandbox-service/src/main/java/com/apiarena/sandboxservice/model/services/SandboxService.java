@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
@@ -24,7 +25,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.PostConstruct;
 
@@ -56,8 +56,18 @@ public class SandboxService {
             "/",
     };
 
-    /** Serializes untrusted Maven/buildx builds (concurrency 1; N×1.5 GB would OOM the host). */
-    private static final Object BUILD_LOCK = new Object();
+    /**
+     * Slots for untrusted builds, served in arrival order. All builds share one BuildKit container
+     * capped by {@code buildxDriverOpt}, so a slot costs memory inside that cap, not on the host.
+     */
+    private final Semaphore buildSlots;
+
+    public SandboxService(@Value("${sandbox.build.max-concurrent:2}") int maxConcurrentBuilds) {
+        if (maxConcurrentBuilds < 1) {
+            throw new IllegalArgumentException("sandbox.build.max-concurrent must be at least 1");
+        }
+        this.buildSlots = new Semaphore(maxConcurrentBuilds, true);
+    }
 
     @Autowired
     private SandboxExecutionRepository executionRepository;
@@ -134,10 +144,13 @@ public class SandboxService {
         }
     }
 
-    @Transactional
+    /**
+     * Not transactional on purpose: a transaction here would hold a database connection for the whole
+     * wait and build, and with a pool of 5 the sixth queued submission failed after 30 s.
+     */
     public SandboxExecutionDTO buildAndRun(BuildRequest request) {
-        // One build at a time: process Maven and buildx both run untrusted pom plugins.
-        synchronized (BUILD_LOCK) {
+        buildSlots.acquireUninterruptibly();
+        try {
             if ("dind".equalsIgnoreCase(runnerMode)) {
                 return buildAndRunDind(request);
             }
@@ -147,6 +160,8 @@ public class SandboxService {
                                 + "set sandbox.allow-process-mode=true to opt in (never in production).");
             }
             return buildAndRunProcess(request);
+        } finally {
+            buildSlots.release();
         }
     }
 
@@ -475,12 +490,36 @@ public class SandboxService {
         return false;
     }
 
-    private String defaultCandidateDockerfile() {
+    /**
+     * The {@code deps} stage holds the usual Spring dependencies already downloaded. It never sees
+     * candidate files, and each build works on its own copy of the layer, so an untrusted pom cannot
+     * poison the repository of the next one (a shared cache mount on ~/.m2 would allow that).
+     *
+     * MAVEN_OPTS matters as much as the layer: Maven sees every host thread but the builder only gets
+     * 2 CPUs, and it spent the build throttled (two at once: 39 s without these flags, 8 s with them).
+     *
+     * ponytail: two fixed Spring Boot versions (the ones in examples/). Any other version still
+     * builds, it just downloads what is missing; add it to the list when students move on.
+     */
+    static String defaultCandidateDockerfile() {
         return """
-                FROM maven:3.9-eclipse-temurin-21-alpine AS build
+                FROM maven:3.9-eclipse-temurin-21-alpine AS deps
+                WORKDIR /seed
+                RUN mkdir -p src/main/java && echo 'public class Seed { public static void main(String[] a) {} }' > src/main/java/Seed.java \\
+                 && for v in 3.2.5 3.5.10; do \\
+                      { echo '<project><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId>'; \\
+                        echo "<version>$v</version><relativePath/></parent><groupId>seed</groupId><artifactId>seed</artifactId><version>1</version>"; \\
+                        echo '<properties><java.version>21</java.version></properties><dependencies>'; \\
+                        for s in web validation data-jpa security websocket actuator test; do \\
+                          echo "<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-$s</artifactId></dependency>"; done; \\
+                        echo '<dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId></dependency>'; \\
+                        echo '<dependency><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId></dependency>'; \\
+                        echo '</dependencies><build><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins></build></project>'; \\
+                      } > pom.xml && mvn -B -q -DskipTests clean package || exit 1; done
+                FROM deps AS build
+                ENV MAVEN_OPTS="-XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Xmx512m"
                 WORKDIR /src
                 COPY pom.xml .
-                RUN mvn -B -DskipTests dependency:go-offline
                 COPY src ./src
                 RUN mvn -B -DskipTests package
                 FROM eclipse-temurin:21-jre-alpine
@@ -495,7 +534,7 @@ public class SandboxService {
      * Idempotent: create limited buildx builder if missing.
      * BuildKit in docker-container driver ignores host {@code docker build --memory}; limits come from driver-opt.
      */
-    private void ensureBuildxBuilder(Path workDir) throws IOException, InterruptedException {
+    private synchronized void ensureBuildxBuilder(Path workDir) throws IOException, InterruptedException {
         CommandResult inspect = runDockerCommand(
                 List.of("docker", "buildx", "inspect", buildxBuilderName),
                 workDir, 30, false);
@@ -555,7 +594,7 @@ public class SandboxService {
     }
 
     /** Create the in-DinD candidate bridge if missing (idempotent). */
-    private void ensureCandidateNetwork(Path workDir) throws IOException, InterruptedException {
+    private synchronized void ensureCandidateNetwork(Path workDir) throws IOException, InterruptedException {
         if (dockerNetworkExists(workDir, dindNetwork)) {
             return;
         }
@@ -696,7 +735,7 @@ public class SandboxService {
         return dto;
     }
 
-    @Transactional
+    /** Not transactional: docker rm/rmi can take seconds and must not hold a connection meanwhile. */
     public SandboxExecutionDTO stop(Long submissionId) {
         Optional<SandboxExecution> opt = executionRepository.findBySubmissionId(submissionId);
         if (opt.isEmpty()) {

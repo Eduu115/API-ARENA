@@ -26,6 +26,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpEntity;
@@ -39,6 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -87,6 +90,14 @@ public class SubmissionService implements ISubmissionService {
             "MISSING_README", "Missing or broken README",
             "STYLE_AND_NAMING", "Style and naming inconsistencies",
             "OTHER", "Other (custom)");
+
+    private static final int PIPELINE_CALL_ATTEMPTS = 3;
+
+    /** Submissions created before this belong to a previous run of the service. */
+    private final LocalDateTime startedAt = LocalDateTime.now();
+
+    @Value("${submission.pipeline.service-wait:3m}")
+    private Duration serviceWait;
 
     @Autowired
     private SubmissionRepository submissionRepository;
@@ -326,6 +337,56 @@ public class SubmissionService implements ISubmissionService {
         return new CreateSubmissionResponse(saved.getId(), saved.getStatus().name());
     }
 
+    /**
+     * The pipeline lives in threads of this process, so a restart (every deploy) would leave whatever
+     * was in flight in BUILDING forever. The ZIP is on the uploads volume: run those again, in order.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void resumeInterruptedSubmissions() {
+        List<Long> interrupted = submissionRepository.findIdsByStatusInAndCreatedAtBefore(
+                List.of(Submission.Status.PENDING, Submission.Status.BUILDING, Submission.Status.TESTING), startedAt);
+        for (Long id : interrupted) {
+            log.warn("Resuming submission {} interrupted by a restart", id);
+            recordReplay(id, "SUBMISSION", "SUBMISSION_REQUEUED", "info", "Queued again after a service restart", null);
+            new Thread(() -> runSubmissionPipeline(id), "pipeline-" + id).start();
+        }
+    }
+
+    /**
+     * POST to a pipeline service, waiting for it if it is down. Deploys restart sandbox and testing
+     * too, and both endpoints start from scratch for the submission, so repeating the call is safe.
+     */
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> postWaitingForService(String baseUrl, String path, HttpEntity<?> entity) {
+        for (int attempt = 1;; attempt++) {
+            try {
+                return restTemplate.postForObject(baseUrl + path, entity, Map.class);
+            } catch (ResourceAccessException e) {
+                if (attempt == PIPELINE_CALL_ATTEMPTS || !waitUntilUp(baseUrl)) {
+                    throw e;
+                }
+                log.warn("{}{} was unreachable ({}), retrying", baseUrl, path, e.getMessage());
+            }
+        }
+    }
+
+    private boolean waitUntilUp(String baseUrl) {
+        long deadline = System.nanoTime() + serviceWait.toNanos();
+        while (System.nanoTime() < deadline) {
+            try {
+                Thread.sleep(2000);
+                restTemplate.getForObject(baseUrl + "/actuator/health", String.class);
+                return true;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            } catch (Exception e) {
+                // still starting
+            }
+        }
+        return false;
+    }
+
     @SuppressWarnings("unchecked")
     private void runSubmissionPipeline(Long submissionId) {
         final long pipelineT0 = System.currentTimeMillis();
@@ -348,8 +409,8 @@ public class SubmissionService implements ISubmissionService {
             applyInternalToken(headers);
             HttpEntity<Map<String, Object>> buildEntity = new HttpEntity<>(buildReq, headers);
 
-            Map<String, Object> exec = restTemplate.postForObject(
-                    sandboxServiceUrl + "/internal/sandbox/build", buildEntity, Map.class);
+            Map<String, Object> exec = postWaitingForService(
+                    sandboxServiceUrl, "/internal/sandbox/build", buildEntity);
 
             if (exec == null) {
                 recordReplay(submissionId, "BUILD", "BUILD_FAILED", "error", "Sandbox returned empty response", null);
@@ -407,8 +468,8 @@ public class SubmissionService implements ISubmissionService {
             testReq.put("designCriteria", challenge.get("designCriteria"));
 
             HttpEntity<Map<String, Object>> testEntity = new HttpEntity<>(testReq, headers);
-            Map<String, Object> suite = restTemplate.postForObject(
-                    testingServiceUrl + "/internal/testing/run", testEntity, Map.class);
+            Map<String, Object> suite = postWaitingForService(
+                    testingServiceUrl, "/internal/testing/run", testEntity);
 
             if (suite == null) {
                 recordReplay(submissionId, "TESTING", "TESTING_FAILED", "error",
