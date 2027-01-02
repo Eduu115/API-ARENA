@@ -27,7 +27,7 @@ public class LeaderboardService {
 
     public List<LeaderboardEntryDTO> getChallengeLeaderboard(Long challengeId) {
         List<LeaderboardEntry> entries = entryRepository
-                .findByChallengeIdOrderByScoreDescCompletionTimeSecondsAsc(challengeId);
+                .findChallengeRanking(challengeId);
         List<LeaderboardEntryDTO> dtos = new ArrayList<>();
         for (int i = 0; i < entries.size(); i++) {
             LeaderboardEntry e = entries.get(i);
@@ -114,14 +114,15 @@ public class LeaderboardService {
     }
 
     public LeaderboardEntryDTO getUserPosition(Long challengeId, Long userId) {
-        LeaderboardEntry entry = entryRepository.findByChallengeIdAndUserId(challengeId, userId)
+        return getChallengeLeaderboard(challengeId).stream()
+                .filter(e -> userId.equals(e.getUserId()))
+                .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("User has no entry in this challenge leaderboard"));
-        return LeaderboardEntryDTO.fromEntity(entry);
     }
 
     private void recalculateRanks(Long challengeId) {
         List<LeaderboardEntry> entries = entryRepository
-                .findByChallengeIdOrderByScoreDescCompletionTimeSecondsAsc(challengeId);
+                .findChallengeRanking(challengeId);
         for (int i = 0; i < entries.size(); i++) {
             entries.get(i).setRank(i + 1);
         }

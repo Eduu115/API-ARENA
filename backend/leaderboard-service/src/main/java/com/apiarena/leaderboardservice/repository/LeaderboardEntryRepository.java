@@ -11,14 +11,25 @@ import com.apiarena.leaderboardservice.model.entities.LeaderboardEntry;
 
 public interface LeaderboardEntryRepository extends JpaRepository<LeaderboardEntry, Long> {
 
-    List<LeaderboardEntry> findByChallengeIdOrderByScoreDescCompletionTimeSecondsAsc(Long challengeId);
+    /** Rankings only show active accounts, like the ELO and level boards. */
+    @Query(value = """
+            SELECT e.*
+            FROM leaderboard_entries e
+            JOIN users u ON u.id = e.user_id AND u.is_active
+            WHERE e.challenge_id = :challengeId
+            ORDER BY e.score DESC, e.completion_time_seconds ASC
+            """, nativeQuery = true)
+    List<LeaderboardEntry> findChallengeRanking(@Param("challengeId") Long challengeId);
 
     Optional<LeaderboardEntry> findByChallengeIdAndUserId(Long challengeId, Long userId);
 
-    @Query("SELECT e.userId, e.username, SUM(e.score), COUNT(e) " +
-           "FROM LeaderboardEntry e " +
-           "GROUP BY e.userId, e.username " +
-           "ORDER BY SUM(e.score) DESC")
+    @Query(value = """
+            SELECT e.user_id, e.username, SUM(e.score), COUNT(*)
+            FROM leaderboard_entries e
+            JOIN users u ON u.id = e.user_id AND u.is_active
+            GROUP BY e.user_id, e.username
+            ORDER BY SUM(e.score) DESC
+            """, nativeQuery = true)
     List<Object[]> getGlobalLeaderboard();
 
     @Query(value = """
@@ -29,6 +40,7 @@ public interface LeaderboardEntryRepository extends JpaRepository<LeaderboardEnt
                        COUNT(*)::bigint AS challenges_completed,
                        ROW_NUMBER() OVER (ORDER BY SUM(e.score) DESC)::int AS rnk
                 FROM leaderboard_entries e
+                JOIN users u ON u.id = e.user_id AND u.is_active
                 GROUP BY e.user_id, e.username
             ) ranked
             WHERE ranked.user_id = :userId
