@@ -1,4 +1,5 @@
 import LocaleLink from "./LocaleLink";
+import { ABOUT_PUBLISHED } from "../seo/site";
 import "../pages/landing/landing.css";
 
 export default function Header() {
@@ -13,7 +14,7 @@ export default function Header() {
         <li><LocaleLink to="/challenges">Challenges</LocaleLink></li>
         <li><LocaleLink to="/leaderboard">Leaderboard</LocaleLink></li>
         <li><LocaleLink to="/docs">Docs</LocaleLink></li>
-        <li><LocaleLink to="/about">About</LocaleLink></li>
+        {ABOUT_PUBLISHED && <li><LocaleLink to="/about">About</LocaleLink></li>}
       </ul>
 
       <LocaleLink to="/register" className="nav-cta">Enter Arena</LocaleLink>

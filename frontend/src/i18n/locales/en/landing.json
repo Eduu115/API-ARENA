@@ -101,7 +101,7 @@
         "num": "02",
         "title1": "Build",
         "title2": "your API",
-        "desc": "Ship a Spring Boot API today (more stacks coming soon). Dockerize it, zip your project, and upload it to the arena."
+        "desc": "Ship a Spring Boot API today (more stacks coming soon). Zip your project and upload it to the arena. No Dockerfile needed."
       },
       {
         "num": "03",
@@ -169,7 +169,7 @@
     ]
   },
   "leaderboard": {
-    "live": "LIVE",
+    "live": "EXAMPLE",
     "colRank": "Rank",
     "colPlayer": "Player",
     "colScore": "Score",
@@ -209,7 +209,7 @@
   },
   "terminal": {
     "title": "apiarena · submission #2847",
-    "live": "LIVE",
+    "live": "EXAMPLE",
     "totalScore": "★ TOTAL: 920 / 1,000 · RANK #3 ↑2",
     "lines": [
       { "type": "cmd", "text": "arena submit ./my-api --challenge crud-master" },

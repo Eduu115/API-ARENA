@@ -8,6 +8,7 @@ import java.util.Map;
 
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
@@ -135,13 +136,18 @@ public class Challenge {
     @Column(nullable = false)
     private Boolean featured = false;
 
-    @Column(name = "times_attempted", nullable = false)
+    // Counted from the submissions of active accounts. The times_attempted, times_completed and
+    // average_score columns only ever held seed numbers: nothing updates them.
+    @Formula("(SELECT COUNT(*) FROM submissions s JOIN users u ON u.id = s.user_id AND u.is_active "
+            + "WHERE s.challenge_id = id AND s.status <> 'ABANDONED')")
     private Integer timesAttempted = 0;
 
-    @Column(name = "times_completed", nullable = false)
+    @Formula("(SELECT COUNT(*) FROM submissions s JOIN users u ON u.id = s.user_id AND u.is_active "
+            + "WHERE s.challenge_id = id AND s.status = 'COMPLETED')")
     private Integer timesCompleted = 0;
 
-    @Column(name = "average_score", precision = 5, scale = 2)
+    @Formula("(SELECT COALESCE(AVG(s.total_score), 0) FROM submissions s JOIN users u ON u.id = s.user_id "
+            + "AND u.is_active WHERE s.challenge_id = id AND s.status = 'COMPLETED')")
     private BigDecimal averageScore = BigDecimal.ZERO;
 
     @Min(0)

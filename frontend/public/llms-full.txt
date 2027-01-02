@@ -10,7 +10,7 @@ API Arena is a free competitive platform for students, self-taught backend devel
 
 ### How does scoring work?
 
-Each submission is scored out of 1000. Up to 800 points come from technical HTTP tests against the running API: functional correctness (300), performance (300), and REST design (200). Up to 200 points come from an AI review. The default review rubric is heuristic, and a language-model provider can be enabled per environment. XP tracks cumulative progress. ELO is a separate competitive rating that moves against the score expected for your rating and the challenge difficulty. Submitting again below your best score on that challenge is penalized.
+Each submission is scored out of 1000, all from technical HTTP tests against the running API: functional correctness (375), performance (375), and REST design (250). Each submission also gets automatic tips (summary, strengths, and what to improve) from a heuristic rubric; they are advisory and do not affect the score. XP tracks cumulative progress. ELO is a separate competitive rating that moves against the score expected for your rating and the challenge difficulty. Submitting again below your best score on that challenge is penalized.
 
 ### How do I start?
 
@@ -32,7 +32,7 @@ API Arena es una plataforma competitiva y gratuita para estudiantes, desarrollad
 
 ### ¿Cómo funciona la puntuación?
 
-Cada entrega se puntúa sobre 1000. Hasta 800 puntos salen de tests HTTP técnicos contra la API en ejecución: corrección funcional (300), rendimiento (300) y diseño REST (200). Hasta 200 puntos salen de una revisión con IA. La rúbrica por defecto es heurística, y un proveedor de modelo de lenguaje se puede activar por entorno. La XP mide el progreso acumulado. El ELO es un rating competitivo aparte, que sube o baja frente a la nota esperada para tu rating y la dificultad del challenge. Volver a enviar por debajo de tu mejor nota en ese challenge penaliza.
+Cada entrega se puntúa sobre 1000, todo con tests HTTP técnicos contra la API en ejecución: corrección funcional (375), rendimiento (375) y diseño REST (250). Además, cada entrega recibe consejos automáticos (resumen, puntos fuertes y qué mejorar) de una rúbrica heurística; son orientativos y no afectan a la nota. La XP mide el progreso acumulado. El ELO es un rating competitivo aparte, que sube o baja frente a la nota esperada para tu rating y la dificultad del challenge. Volver a enviar por debajo de tu mejor nota en ese challenge penaliza.
 
 ### ¿Cómo empiezo?
 

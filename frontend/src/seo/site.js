@@ -265,6 +265,9 @@ export function docGraph(locale, { homeName, docsName, docTitle, docDescription,
   ]);
 }
 
+/** The about page still holds TODO(content) placeholders. Set to true, then run `npm run seo:check -- --write`. */
+export const ABOUT_PUBLISHED = false;
+
 const GUBIA_ID = `${SITE_URL}/#gubia`;
 const DEVELOPER_ID = `${SITE_URL}/#developer`;
 

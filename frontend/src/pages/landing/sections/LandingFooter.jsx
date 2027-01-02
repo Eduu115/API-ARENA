@@ -3,6 +3,7 @@ import GubiaCredit from '../../../components/GubiaCredit';
 import { useTranslation } from 'react-i18next';
 import { FOOTER_LINKS } from '../landing.data';
 import { openConsentManager } from '../../../lib/cookieConsent';
+import { ABOUT_PUBLISHED } from '../../../seo/site';
 
 export default function LandingFooter() {
   const { t } = useTranslation('landing');
@@ -42,7 +43,7 @@ export default function LandingFooter() {
             {linkLabels?.[footerLinkKeys[i]] ?? footerLinkKeys[i]}
           </a>
         ))}
-        <LocaleLink to="/about">About</LocaleLink>
+        {ABOUT_PUBLISHED && <LocaleLink to="/about">About</LocaleLink>}
         {legalLinks.map(({ label, to }) => (
           <LocaleLink key={to} to={to}>{label}</LocaleLink>
         ))}
