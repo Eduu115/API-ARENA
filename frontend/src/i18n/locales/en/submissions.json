@@ -117,6 +117,12 @@
     "submitting": "Submitting...",
     "submitSolution": "Submit Solution",
     "submitFailed": "Submission failed",
+    "zipErrors": {
+      "EMPTY": "The file is empty. No attempt was spent.",
+      "NOT_A_ZIP": "The file is not a valid ZIP or is damaged. Zip the project again and upload it. No attempt was spent.",
+      "TOO_LARGE": "The ZIP is over 50 MB. Remove folders such as target or node_modules and upload it again. No attempt was spent.",
+      "NO_POM": "The ZIP has no pom.xml. Zip the Maven project with pom.xml at the root. No attempt was spent."
+    },
     "modalLabel": "Submission in progress",
     "modalEyebrow": "SUBMISSION IN PROGRESS",
     "modalTitle": "Do not close this tab or browser",
@@ -260,7 +266,9 @@
     "logs": {
       "build": "Build Logs",
       "test": "Test Logs",
-      "error": "⚠ Error"
+      "error": "⚠ Error",
+      "platformError": "⚠ Platform failure",
+      "platformErrorCopy": "API Arena failed, not your code. This attempt does not count and there is no cooldown: you can submit again now."
     },
     "processing": {
       "pending": "Waiting in queue...",

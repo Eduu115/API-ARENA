@@ -514,7 +514,10 @@ export default function ChallengeSubmit() {
         navigate('/submissions');
       }
     } catch (e) {
-      setSubmitError(e?.message || t('submissions:submit.submitFailed'));
+      const code = e?.body?.code || (e?.status === 413 ? 'TOO_LARGE' : null);
+      setSubmitError(t(`submissions:submit.zipErrors.${code}`, {
+        defaultValue: e?.message || t('submissions:submit.submitFailed'),
+      }));
       setSubmitting(false);
     }
   };
