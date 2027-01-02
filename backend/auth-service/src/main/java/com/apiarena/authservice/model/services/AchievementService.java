@@ -20,9 +20,6 @@ import com.apiarena.authservice.repository.UserRepository;
 @Service
 public class AchievementService {
 
-    /** Accounts created before this instant count as the closed “alpha” cohort. */
-    private static final LocalDateTime ALPHA_SEASON_END = LocalDateTime.of(2026, 7, 1, 0, 0, 0);
-
     private final UserRepository userRepository;
     private final AchievementDefinitionRepository definitionRepository;
     private final UserAchievementRepository userAchievementRepository;
@@ -105,7 +102,7 @@ public class AchievementService {
         tryGrant(u, "TEN_CLEARS", () -> n(u.getTotalChallengesCompleted()) >= 10);
         tryGrant(u, "INBOX_VERIFIED", () -> Boolean.TRUE.equals(u.getEmailVerified()));
         tryGrant(u, "BETA_PIONEER", () -> Boolean.TRUE.equals(u.getBetaLegacy()));
-        tryGrant(u, "ALPHA_WAVE", () -> u.getCreatedAt() != null && u.getCreatedAt().isBefore(ALPHA_SEASON_END));
+        tryGrant(u, "ALPHA_WAVE", () -> AlphaSeason.includes(u.getCreatedAt()));
         tryGrant(u, "TEN_TESTS", () -> n(u.getTotalTestsPassed()) >= 10);
         tryGrant(u, "FIFTY_TESTS", () -> n(u.getTotalTestsPassed()) >= 50);
         tryGrant(u, "HUNDRED_TESTS", () -> n(u.getTotalTestsPassed()) >= 100);
