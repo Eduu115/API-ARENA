@@ -2,7 +2,7 @@ package com.apiarena.metricsservice.authz;
 
 import es.gubia.authzsnapshot.core.model.Severity;
 import es.gubia.authzsnapshot.junit.AuthzReport;
-import es.gubia.authzsnapshot.junit.slice.AuthzSnapshotTest;
+import es.gubia.authzsnapshot.junit.AuthzSnapshotTest;
 import org.junit.jupiter.api.Test;
 
 /**
