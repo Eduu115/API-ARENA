@@ -11,7 +11,8 @@ function getWsOrigin() {
 }
 
 /**
- * Opens a WebSocket to notification-service. JWT via query param (validated at handshake).
+ * Opens a WebSocket to notification-service. The JWT goes as a second subprotocol
+ * (validated at handshake), never in the URL: proxies write URLs to their access logs.
  * @param {{ onEvent?: (msg: { event?: string, notification?: unknown, unreadCount?: number }) => void }} [callbacks]
  * @returns {() => void} disconnect
  */
@@ -21,13 +22,12 @@ export function connectNotificationsWs(callbacks = {}) {
   if (!tokens?.accessToken) {
     return () => {};
   }
-  const wsUrl =
-    getWsOrigin() +
-    "/ws/notifications?access_token=" +
-    encodeURIComponent(tokens.accessToken);
   let ws;
   try {
-    ws = new WebSocket(wsUrl);
+    ws = new WebSocket(`${getWsOrigin()}/ws/notifications`, [
+      "apiarena.notifications",
+      tokens.accessToken,
+    ]);
   } catch {
     return () => {};
   }

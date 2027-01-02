@@ -27,6 +27,7 @@ public class NotificationWebSocketConfig implements WebSocketConfigurer {
         registry.addHandler(notificationWebSocketHandler, WS_PATH)
                 .addInterceptors(jwtWsHandshakeInterceptor)
                 .setAllowedOrigins(
+                        "https://apiarena.net",
                         "http://localhost:3000",
                         "http://localhost:5173",
                         "http://127.0.0.1:3000",
