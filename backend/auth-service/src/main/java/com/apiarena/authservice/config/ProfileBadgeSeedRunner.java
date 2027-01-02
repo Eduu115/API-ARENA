@@ -26,7 +26,7 @@ public class ProfileBadgeSeedRunner implements CommandLineRunner {
 
     private void seedCatalog() {
         int order = 0;
-        upsert("ALPHA", "Alpha", "Alpha season", "Account opened during the alpha window (pre–July 2026).", "alpha", "LEGEND", order++);
+        upsert("ALPHA", "Alpha", "Alpha season", "Account opened during the alpha.", "alpha", "LEGEND", order++);
         upsert("BETA", "Beta", "Beta pioneer", "Early-access cohort — joined while the platform is in beta.", "beta", "LEGEND", order++);
         upsert("FIRST_CLEAR", "First clear", "First clear", "Completed at least one challenge submission.", "clear", "COMMON", order++);
         upsert("INBOX_VERIFIED", "Verified", "Signal verified", "Confirmed your email address.", "verified", "RARE", order++);

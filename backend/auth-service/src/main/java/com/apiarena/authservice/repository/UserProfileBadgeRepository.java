@@ -19,6 +19,8 @@ public interface UserProfileBadgeRepository extends JpaRepository<UserProfileBad
 
     List<UserProfileBadge> findByUser_Id(Long userId);
 
+    long countByUser_IdAndDisplayedTrue(Long userId);
+
     @Modifying
     @Transactional
     void deleteByBadge_Id(Long badgeId);

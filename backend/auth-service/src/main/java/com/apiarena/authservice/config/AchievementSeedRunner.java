@@ -33,7 +33,7 @@ public class AchievementSeedRunner implements CommandLineRunner {
         save("FIRST_CLEAR", "First clear", "Completed at least one challenge submission.", "target", "COMMON", order++);
         save("INBOX_VERIFIED", "Signal verified", "Confirmed your email address.", "mail", "RARE", order++);
         save("BETA_PIONEER", "Beta pilot", "Early-access cohort — you joined while the platform is still in beta.", "flame", "EPIC", order++);
-        save("ALPHA_WAVE", "Alpha season", "Account opened during the alpha window (pre–July 2026).", "star", "LEGEND", order++);
+        save("ALPHA_WAVE", "Alpha season", "Account opened during the alpha.", "star", "LEGEND", order++);
         save("TEN_TESTS", "Test marathon", "Passed at least 10 automated HTTP tests across submissions.", "bolt", "RARE", order++);
         save("LEVEL_FIVE", "Level V", "Reached account level 5 or higher.", "crown", "EPIC", order++);
         seedExtendedCatalog();

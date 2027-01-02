@@ -28,7 +28,6 @@ import lombok.RequiredArgsConstructor;
 public class ProfileBadgeService {
 
     public static final int MAX_DISPLAYED_BADGES = 5;
-    private static final LocalDateTime ALPHA_SEASON_END = LocalDateTime.of(2026, 7, 1, 0, 0, 0);
     private static final int MIN_RANKED_CHALLENGES = 3;
     private static final Set<String> DEPRECATED_BADGE_CODES = Set.of("OPERATOR_BIO", "AVATAR_SET");
 
@@ -154,7 +153,8 @@ public class ProfileBadgeService {
         UserStreakState streak = weeklyStreakService.findState(user.getId()).orElse(null);
         int streakWeeks = streak != null ? n(streak.getCurrentStreakWeeks()) : 0;
 
-        tryGrant(user, "ALPHA", () -> user.getCreatedAt() != null && user.getCreatedAt().isBefore(ALPHA_SEASON_END));
+        // Shown on the profile from the start; the user can hide it later.
+        tryGrant(user, "ALPHA", () -> AlphaSeason.includes(user.getCreatedAt()), true);
         tryGrant(user, "BETA", () -> Boolean.TRUE.equals(user.getBetaLegacy()));
         tryGrant(user, "FIRST_CLEAR", () -> n(user.getTotalChallengesCompleted()) > 0);
         tryGrant(user, "INBOX_VERIFIED", () -> Boolean.TRUE.equals(user.getEmailVerified()));
@@ -176,6 +176,10 @@ public class ProfileBadgeService {
     }
 
     private void tryGrant(User user, String code, Supplier<Boolean> condition) {
+        tryGrant(user, code, condition, false);
+    }
+
+    private void tryGrant(User user, String code, Supplier<Boolean> condition, boolean show) {
         if (!Boolean.TRUE.equals(condition.get())) {
             return;
         }
@@ -190,6 +194,7 @@ public class ProfileBadgeService {
         ub.setUser(user);
         ub.setBadge(def);
         ub.setUnlockedAt(LocalDateTime.now(ZoneOffset.UTC));
+        ub.setDisplayed(show && userBadgeRepository.countByUser_IdAndDisplayedTrue(user.getId()) < MAX_DISPLAYED_BADGES);
         userBadgeRepository.save(ub);
     }
 
