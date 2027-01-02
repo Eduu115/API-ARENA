@@ -61,8 +61,7 @@ function ChallengeCard({ challenge, spotlight = false }) {
   const {
     id, title, difficulty, isNew,
     description, skills = [], submissions, solved, avgTime, points,
-    status, bestScore, maxScore, scoreFill, scoreValColor,
-    statusIcon, statusIconColor, statusTip, ptsColor,
+    status, bestScore, statusIcon, statusIconColor, statusTip,
     glow, accentColor, featured, origin,
   } = challenge;
 
@@ -75,8 +74,7 @@ function ChallengeCard({ challenge, spotlight = false }) {
   }[difficulty] ?? 'ch-badge-cat';
 
   const originKey = origin === 'COMMUNITY' ? 'community' : 'legacy';
-  const hasScore = bestScore !== undefined && maxScore !== undefined;
-  const scorePct = hasScore ? ((bestScore / maxScore) * 100).toFixed(1) : null;
+  const hasScore = bestScore !== undefined && points > 0;
 
   return (
     <div
@@ -113,30 +111,23 @@ function ChallengeCard({ challenge, spotlight = false }) {
         <div className="ch-card-title">{title}</div>
         <div className="ch-card-desc">{description}</div>
 
-        {skills?.length > 0 && (
+        {(skills?.length > 0 || status) && (
           <div className="ch-card-skills">
             {skills.map(s => (
               <span key={s} className="ch-skill-tag">{s}</span>
             ))}
+            {status && (
+              <span className={`ch-card-state ch-card-state--${status}`}>
+                <span aria-hidden="true">{status === 'completed' ? '✓' : '◎'}</span> {t(`status.${status}`)}
+              </span>
+            )}
           </div>
         )}
 
         {hasScore && (
           <div className="ch-card-score-bar">
-            <div className="ch-score-bar-label">
-              <span>{t('bestScore')}</span>
-              <span style={{ color: scoreValColor ?? 'var(--cyan)' }}>
-                {bestScore} / {maxScore}
-              </span>
-            </div>
             <div className="ch-score-track">
-              <div
-                className="ch-score-fill"
-                style={{
-                  width: `${scorePct}%`,
-                  ...(scoreFill ? { background: scoreFill, boxShadow: 'none' } : {}),
-                }}
-              />
+              <div className="ch-score-fill" style={{ width: `${(bestScore / points) * 100}%` }} />
             </div>
           </div>
         )}
@@ -156,13 +147,11 @@ function ChallengeCard({ challenge, spotlight = false }) {
             )}
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div
-              className="ch-card-pts"
-              style={ptsColor ? { color: ptsColor } : undefined}
-            >
-              {(points ?? 0).toLocaleString()}
+            <div className={`ch-card-pts${hasScore ? ' ch-card-pts--mine' : ''}`}>
+              {(hasScore ? bestScore : points ?? 0).toLocaleString()}
+              {hasScore && <span className="ch-card-pts-max"> / {points.toLocaleString()}</span>}
             </div>
-            <div className="ch-pts-label">{t('points')}</div>
+            <div className="ch-pts-label">{hasScore ? t('bestScore') : t('points')}</div>
           </div>
         </div>
       </div>
