@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getSocialPrivacy, updateSocialPrivacy } from "../lib/socialApi";
+import { useSocialEnabled } from "../hooks/useSocialEnabled";
 
 export default function SocialPrivacyControls() {
   const { t } = useTranslation("profile");
+  const socialEnabled = useSocialEnabled();
   const [visibility, setVisibility] = useState("FRIENDS");
   const [alerts, setAlerts] = useState(true);
   const [status, setStatus] = useState(null);
 
   useEffect(() => {
+    if (!socialEnabled) return undefined;
     let cancelled = false;
     getSocialPrivacy()
       .then((row) => {
@@ -20,7 +23,7 @@ export default function SocialPrivacyControls() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [socialEnabled]);
 
   async function save(nextVisibility, nextAlerts) {
     setVisibility(nextVisibility);
@@ -36,6 +39,8 @@ export default function SocialPrivacyControls() {
       setStatus(t("socialPrivacyError"));
     }
   }
+
+  if (!socialEnabled) return null;
 
   return (
     <div className="profile-social-privacy">

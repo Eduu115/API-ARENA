@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLocalizedPath } from '../routes/LocaleLayout';
 import { stripLocalePathname } from '../lib/localeRoutes';
+import { useSocialEnabled } from '../hooks/useSocialEnabled';
 
 const ITEMS_GUEST = [
   { path: '/challenges', icon: '⊞', label: 'Challenges' },
@@ -12,7 +13,7 @@ const ITEMS_AUTH = [
   { path: '/dashboard', icon: '◇', label: 'Home' },
   { path: '/challenges', icon: '⊞', label: 'Challenges' },
   { path: '/friends', icon: '✧', label: 'Friends' },
-  { path: '/social', icon: '◈', label: 'Social', beta: true },
+  { path: '/social', icon: '◈', label: 'Social', beta: true, social: true },
   { path: '/notifications', icon: '⌁', label: 'Alerts' },
   { path: '/leaderboard', icon: '≋', label: 'Rankings' },
   { path: '/perfil', icon: '◉', label: 'Profile' },
@@ -23,7 +24,9 @@ export default function BottomNav() {
   const logicalPath = stripLocalePathname(pathname);
   const { isAuthenticated } = useAuth();
   const lp = useLocalizedPath();
-  const items = isAuthenticated ? ITEMS_AUTH : ITEMS_GUEST;
+  const socialEnabled = useSocialEnabled(isAuthenticated);
+  const items = (isAuthenticated ? ITEMS_AUTH : ITEMS_GUEST)
+    .filter((item) => !item.social || socialEnabled);
 
   return (
     <nav className="ch-bottom-nav">
