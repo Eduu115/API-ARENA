@@ -583,7 +583,8 @@ export default function SubmissionDetail() {
     );
   }
 
-  const stepIndex = TIMELINE_STEPS.indexOf(sub.status);
+  const isQueued = sub.submissionsAhead > 0;
+  const stepIndex = TIMELINE_STEPS.indexOf(isQueued ? 'PENDING' : sub.status);
   const isFailed = sub.status === 'FAILED';
   const isProcessing = sub.status !== 'COMPLETED' && sub.status !== 'FAILED';
   const totalScore = Number(sub.totalScore) || 0;
@@ -1269,8 +1270,9 @@ export default function SubmissionDetail() {
                 color: 'var(--cyan)', letterSpacing: 2
               }}>
                 <div style={{ fontSize: 32, marginBottom: 12, animation: 'db-blink 1s ease-in-out infinite' }}>⚙</div>
-                {sub.status === 'PENDING' && t('detail.processing.pending')}
-                {sub.status === 'BUILDING' && t('detail.processing.building')}
+                {isQueued && t('detail.processing.queued', { count: sub.submissionsAhead })}
+                {!isQueued && sub.status === 'PENDING' && t('detail.processing.pending')}
+                {!isQueued && sub.status === 'BUILDING' && t('detail.processing.building')}
                 {sub.status === 'TESTING' && t('detail.processing.testing')}
               </div>
             )}

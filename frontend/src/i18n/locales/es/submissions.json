@@ -272,6 +272,8 @@
     },
     "processing": {
       "pending": "En cola de espera...",
+      "queued_one": "En cola: tienes {{count}} entrega delante",
+      "queued_other": "En cola: tienes {{count}} entregas delante",
       "building": "Compilando tu proyecto...",
       "testing": "Ejecutando tests contra tu API..."
     },

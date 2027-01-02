@@ -151,6 +151,10 @@ public class SubmissionService implements ISubmissionService {
     @Value("${apiarena.submission.max-attempts-per-day-per-challenge:3}")
     private int maxAttemptsPerDayPerChallenge;
 
+    /** Same value as sandbox.build.max-concurrent in sandbox-service. Only used to show the queue. */
+    @Value("${submission.sandbox-build-slots:2}")
+    private int sandboxBuildSlots;
+
     @Value("${submission.zip-availability-days:90}")
     private int zipAvailabilityDays;
 
@@ -1000,7 +1004,19 @@ public class SubmissionService implements ISubmissionService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to access this submission");
         }
 
-        return buildSubmissionDto(submission, userId, isAdmin, isTeacher);
+        SubmissionDTO dto = buildSubmissionDto(submission, userId, isAdmin, isTeacher);
+        dto.setSubmissionsAhead(submissionsAhead(submission));
+        return dto;
+    }
+
+    /** The sandbox builds in order of arrival, and a submission stays in BUILDING while it waits for its turn. */
+    private Integer submissionsAhead(Submission submission) {
+        List<Submission.Status> beforeTesting = List.of(Submission.Status.PENDING, Submission.Status.BUILDING);
+        if (!beforeTesting.contains(submission.getStatus())) {
+            return null;
+        }
+        long ahead = submissionRepository.countByStatusInAndIdLessThan(beforeTesting, submission.getId());
+        return ahead < sandboxBuildSlots ? null : (int) ahead;
     }
 
     @Override
