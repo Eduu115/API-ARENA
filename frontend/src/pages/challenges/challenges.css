@@ -776,7 +776,6 @@
 }
 .ch-card-origin--community { color: var(--green); }
 
-.ch-card.ch-completed { opacity: 0.75; }
 .ch-card.ch-completed::before { opacity: 0.4; }
 
 .ch-card-inner {
@@ -878,17 +877,17 @@
   background: var(--bg3);
   padding: 3px 7px;
 }
-
-.ch-card-score-bar { margin-bottom: 14px; }
-.ch-score-bar-label {
-  display: flex;
-  justify-content: space-between;
+.ch-card-state {
+  margin-left: auto;
+  align-self: center;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 5px;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
 }
+.ch-card-state--completed { color: var(--green); }
+.ch-card-state--attempted { color: var(--warn); }
+
+.ch-card-score-bar { margin-bottom: 14px; }
 .ch-score-track { height: 3px; background: var(--bg3); }
 .ch-score-fill {
   height: 100%;
@@ -927,7 +926,10 @@
   color: var(--warn);
   line-height: 1;
 }
+.ch-card-pts--mine { color: var(--green); font-size: 26px; }
+.ch-card-pts-max { font-size: 14px; color: var(--muted); }
 .ch-pts-label {
+  text-transform: uppercase;
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 1.5px;
