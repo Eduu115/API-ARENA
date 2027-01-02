@@ -22,7 +22,7 @@ export function parsePathname(pathname) {
     return { locale: null, path: raw.startsWith('/') ? raw : `/${raw}` };
   }
   const locale = /** @type {AppLocale} */ (match[1]);
-  const rest = raw.slice(match[0].length - 1) || '/';
+  const rest = raw.slice(match[1].length + 1) || '/';
   return { locale, path: rest.startsWith('/') ? rest : `/${rest}` };
 }
 
