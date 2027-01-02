@@ -208,7 +208,9 @@ function Section({ title, children }) {
 
 export default function ChallengeSubmit() {
   const { t, i18n } = useTranslation(['submissions', 'challenges']);
-  const { id } = useParams();
+  const { id: routeId } = useParams();
+  // Everything below (attempt policy, session, submission) works with the numeric id.
+  const id = /^\d+$/.test(routeId) ? routeId : null;
   const navigate = useNavigateLocalized();
   const fileInputRef = useRef(null);
   const { user } = useAuth();
@@ -252,6 +254,24 @@ export default function ChallengeSubmit() {
   const [dragging, setDragging] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
+
+  /** A slug in the URL (shared or typed link): move to the numeric one. */
+  useEffect(() => {
+    if (id) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await challengesApi.getChallengePreviewBySlug(routeId);
+        if (!cancelled) navigate(`/challenges/${data.id}/submit`, { replace: true });
+      } catch (e) {
+        if (!cancelled) {
+          setError(e?.message || t('challenges:detail.loadError'));
+          setLoading(false);
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [id, routeId]);
 
   const [attemptPolicy, setAttemptPolicy] = useState(null);
   const [policyLoading, setPolicyLoading] = useState(true);
