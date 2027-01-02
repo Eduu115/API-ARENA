@@ -30,7 +30,7 @@
   font-family: var(--font-body);
   min-height: 100vh;
   cursor: none;
-  overflow-x: hidden;
+  overflow-x: clip; /* not hidden: that makes a scroll container and breaks the sticky top bar */
   position: relative;
 }
 
