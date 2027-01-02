@@ -10,7 +10,6 @@ import RouteFallback from "../components/RouteFallback";
 import ProtectedLayout from "../layouts/ProtectedLayout";
 import TeacherLayout from "../layouts/TeacherLayout";
 import { lazyWithRetry } from "../lib/lazyWithRetry";
-import { ABOUT_PUBLISHED } from "../seo/site";
 import LocaleLayout, { RootLocaleRedirect } from "./LocaleLayout";
 
 const Landing = lazyWithRetry(() => import("../pages/landing/Landing"));
@@ -98,7 +97,7 @@ function AppRoutes() {
         <Route path="docs/:docId" element={<DocsHub />} />
         <Route path="teachers" element={<TeacherOnboarding />} />
 
-        {ABOUT_PUBLISHED && <Route path="about" element={<AboutPage />} />}
+        <Route path="about" element={<AboutPage />} />
         <Route path="aviso-legal" element={<LegalPage />} />
         <Route path="privacidad" element={<LegalPage />} />
         <Route path="cookies" element={<LegalPage />} />

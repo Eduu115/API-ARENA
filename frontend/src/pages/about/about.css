@@ -1,5 +1,4 @@
 .about-lede,
-.about-notice,
 .about-prose,
 .about-company p {
   font-family: var(--font-body);
@@ -13,11 +12,6 @@
   color: var(--text);
 }
 
-.about-notice {
-  margin: 12px 0 0;
-  color: var(--muted);
-}
-
 .about-identity {
   display: grid;
   grid-template-columns: 160px 1fr;
@@ -27,14 +21,11 @@
 }
 
 .about-portrait {
-  margin: 0;
-  min-height: 200px;
-  border: 1px dashed var(--cyan);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  text-align: center;
+  display: block;
+  width: 160px;
+  height: 200px;
+  object-fit: cover;
+  border: 1px solid var(--cyan);
 }
 
 .about-identity dl {
@@ -66,14 +57,14 @@
   letter-spacing: 0.02em;
 }
 
-.about-todo {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  letter-spacing: 0.04em;
+.about-links a {
   color: var(--cyan);
-  border: 1px dashed var(--cyan);
-  padding: 2px 8px;
-  text-transform: none;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.about-links a:hover {
+  text-decoration: underline;
 }
 
 .about-section {
@@ -133,12 +124,6 @@
 
 .about-company p {
   margin: 0 0 12px;
-}
-
-.about-url {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--muted);
 }
 
 @media (max-width: 700px) {

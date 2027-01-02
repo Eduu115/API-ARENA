@@ -317,3 +317,14 @@ docker compose up -d --build
 
 Proyecto en contexto académico (TFG) con evolución hacia producto demostrable/publicable.  
 Antes de redistribuir o desplegar públicamente, revisa políticas/licencia vigentes del repositorio.
+
+## Autoría
+
+Diseñado y desarrollado por [Gubia Digital](https://gubiadigital.es).
+
+<a href="https://gubiadigital.es">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/gubia/lockup-horizontal-a-blanco.svg">
+    <img src="frontend/public/brand/gubia/lockup-horizontal-a-color.svg" alt="Gubia Digital" width="200">
+  </picture>
+</a>

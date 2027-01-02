@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "About the developer",
-    "description": "About the developer of API Arena. Biography, background, timeline, links, and contact on this page are still forthcoming."
+    "description": "Who makes API Arena and where it comes from: the story of the project, the motivation, the background of Eduardo Serrano, and how to get in touch."
   },
   "breadcrumb": {
     "aria": "Breadcrumb",
@@ -11,53 +11,81 @@
   "eyebrow": "Developer",
   "titleBefore": "About",
   "titleEm": "the developer",
-  "lede": "This page is about the person who builds API Arena. The biography is not published yet.",
-  "notice": "Missing facts are marked TODO(content).",
-  "portrait": "TODO(content)",
+  "lede": "I'm Edu and I build API Arena on my own, in my spare time. This is where it comes from.",
+  "portrait": "Portrait of Eduardo Serrano",
   "nameLabel": "Name",
-  "name": "TODO(content)",
+  "name": "Eduardo Serrano",
   "roleLabel": "Role",
-  "role": "TODO(content)",
+  "role": "Backend developer",
   "story": {
     "heading": "Story",
-    "body": "TODO(content)"
+    "body": "API Arena started in January 2026 as the final project of my Web Application Development diploma, which ended with the highest distinction. It could have stopped there, but I wanted more people to use it, so I have kept working on it whenever I could."
   },
   "motivation": {
     "heading": "Motivation",
-    "body": "TODO(content)"
+    "body": "When I was studying, I missed building real APIs and having something tell me whether they were any good, beyond \"it works on my machine\". That is why your API here gets built, started, and hit with real HTTP requests."
   },
   "background": {
     "heading": "Background",
-    "body": "TODO(content)"
+    "body": "I work as a developer in Madrid and I am studying for a degree in Computer Engineering. What I enjoy most is taking a system from start to finish: designing it, building it, and keeping it running."
   },
   "stack": {
     "heading": "Stack",
-    "items": ["TODO(content)", "TODO(content)", "TODO(content)"]
+    "items": [
+      "Java",
+      "Spring Boot",
+      "Kafka",
+      "PostgreSQL",
+      "Redis",
+      "React",
+      "Docker",
+      "GitHub Actions"
+    ]
   },
   "timeline": {
     "heading": "Project timeline",
     "items": [
-      { "when": "TODO(content)", "what": "TODO(content)" },
-      { "when": "TODO(content)", "what": "TODO(content)" },
-      { "when": "TODO(content)", "what": "TODO(content)" }
+      {
+        "when": "January 2026",
+        "what": "First commit."
+      },
+      {
+        "when": "Early May 2026",
+        "what": "First deployment."
+      },
+      {
+        "when": "Late May 2026",
+        "what": "Presented as my final diploma project, with the highest distinction."
+      },
+      {
+        "when": "January 2027",
+        "what": "Alpha."
+      }
     ]
   },
   "links": {
     "heading": "Links",
     "items": [
-      { "label": "TODO(content)", "href": "TODO(content)" },
-      { "label": "TODO(content)", "href": "TODO(content)" }
+      {
+        "label": "Portfolio",
+        "href": "https://portfolio.eduardoserranotrenado.com/"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Eduu115"
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://www.linkedin.com/in/eduardo-serrano-trenado"
+      }
     ]
   },
   "contact": {
     "heading": "Contact",
-    "body": "TODO(content)"
+    "body": "If you find a bug or have an idea for a challenge, message me on LinkedIn or open an issue on GitHub."
   },
   "company": {
-    "heading": "Gubia",
-    "name": "Gubia",
-    "body": "TODO(content)",
-    "urlLabel": "URL",
-    "url": "https://gubiadigital.es"
+    "heading": "Gubia Digital",
+    "body": "Gubia Digital is the name I use to publish my projects and the websites I build for local shops."
   }
 }

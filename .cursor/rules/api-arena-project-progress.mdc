@@ -43,8 +43,8 @@ Ver `docs/xp-elo-system.md`. (Sin cambio de reglas de negocio recientes.)
 
 | Ruta | Componente | Estado |
 |------|------------|--------|
-| `/` | Landing | ✅ Sin tour (tours solo tras login + email verificado, 1ª visita por cuenta); footer con enlaces legales + **Cookie preferences** + **About** + sello discreto “Developed by Gubia” (enlace a gubiadigital.es; logo kit aún wordmark de texto) |
-| `/about` | AboutPage | ✅ Pública EN/ES sobre el desarrollador. Historia, motivación, trayectoria, stack, cronología, enlaces y contacto son placeholders `TODO(content)`. La URL de Gubia es https://gubiadigital.es. Enlace en el nav de la landing y en el footer. |
+| `/` | Landing | ✅ Sin tour (tours solo tras login + email verificado, 1ª visita por cuenta); footer con enlaces legales + **Cookie preferences** + **About** + sello discreto “Developed by Gubia” (enlace a gubiadigital.es, con el logo del kit de marca) |
+| `/about` | AboutPage | ✅ Pública EN/ES sobre el desarrollador. Historia, motivación, trayectoria, stack, cronología, enlaces y contacto, con textos del maintainer. La URL de Gubia es https://gubiadigital.es. Enlace en el nav de la landing y en el footer. |
 | (global) | CookieConsent | ✅ Banner de consentimiento (necesarias siempre + **preferences** opt-in + analytics reservado); gating de persistencia de tema/tutoriales según consentimiento; reabrible desde footer y página `/cookies` |
 | (global) | ProfileComplianceGate | ✅ Modal bloqueante tras login si `requiresProfileCompliance` (cuentas legacy sin fecha de nacimiento / consentimiento GDPR) |
 | `/login` | Login | ✅ Enlace “Are you a teacher?” a `/teachers`. Sesión ya abierta → redirect a dashboard. Tras la contraseña, 2FA pide el método primario (TOTP o email) y permite cambiar |
@@ -101,7 +101,7 @@ Ver `docs/xp-elo-system.md`. (Sin cambio de reglas de negocio recientes.)
 
 ## Hecho recientemente (resumen)
 
-- **Developed by Gubia**: sello discreto en el footer de la landing y en el footer global de la app, una línea en el layout compartido de los emails transaccionales, Organization JSON-LD como creator/publisher de WebSite y SoftwareApplication, `<meta name="author">`, y una línea en `llms.txt`. Enlace a https://gubiadigital.es; el logo kit sigue siendo un wordmark de texto.
+- **Developed by Gubia**: sello discreto en el footer de la landing y en el footer global de la app, una línea en el layout compartido de los emails transaccionales, Organization JSON-LD como creator/publisher de WebSite y SoftwareApplication, `<meta name="author">`, y una línea en `llms.txt`. Enlace a https://gubiadigital.es; los logos vienen del kit de Gubia Digital (`frontend/public/brand/gubia/lockup-*.svg`), sin recolorear y con 120 px de ancho como mínimo.
 - **Email 2FA**: métodos normalizados (`user_two_factor_methods`, `two_factor_email_codes`) junto al TOTP existente. `users.totp_enabled` se mantiene en dual-write. Códigos de email hasheados (10 min, un uso, 5 intentos, 1/60s y 5/h en Redis). Login reutiliza el pending token y permite “Send me a code by email instead”. Perfil activa/desactiva email confirmando un código. Admins siguen obligados a TOTP; el email es solo recuperación y queda apagado con `APP_2FA_ADMIN_ALLOW_EMAIL=false`. Migración: `docker/postgres/alter-user-two-factor-methods.sql` (no ejecutada en producción desde aquí).
 - **Lighthouse rutas públicas**: code-split por ruta, solo fuentes latinas de marca (Barlow Condensed, Syne, Share Tech Mono), gzip nginx nivel 6 y `Cache-Control` immutable en `/assets/`. Medido sin contenedor nginx (daemon Docker parado) con un estático que replica esas cabeceras: móvil Performance 92–95 y Accessibility / Best Practices / SEO a 100 en `/en/`, `/es/`, `/en/challenges`, `/en/docs`, `/en/login`. Informes en `docs/perf/`. `scripts/lighthouse-check.sh` falla por debajo de 90; no está en CI (hace falta Chrome y unas diez pasadas).
 - Kafka: producer en submission-service, consumer en leaderboard-service, `docker-compose` con `depends_on` kafka.  
@@ -143,8 +143,8 @@ Cerrar por hoy. Retomar por aquí, en este orden:
 |------|--------|
 | **T3** `/{locale}/teacher/apply` | Hecho en `feat/teacher-application`: falta desplegar auth + notification + frontend y aplicar `create-teacher-applications.sql`. |
 | Aviso profesor al registrarse | In-app + email tras verificar. El front entiende `TEACHER_APPLY`; auth **no** dispara el aviso ni el correo. |
-| **About** copy real | Biografía, foto, motivación: placeholders `TODO(content)` hasta que el maintainer lo entregue. No inventar. |
-| Logo Gubia | Kit SVG oficial; ahora es wordmark + `https://gubiadigital.es`. |
+| **About** copy real | ✅ Hecho: textos y foto del maintainer, EN/ES. |
+| Logo Gubia | ✅ Hecho: logos del kit de Gubia Digital. |
 | **DeepL** | `DEEPL_API_KEY` solo en el `.env` del servidor (el maintainer la pone). No commitear. |
 | Social beta | Código en prod con `APP_SOCIAL_ENABLED=false`. Encender el flag cuando se quiera. |
 | **AA-115 fase 2** | Plan en `docs/DB-ARCHITECTURE-PLAN.md`. **B02** (`challenge_required_endpoints`) en código: challenge-service dual-write, lee filas si existen y si no el JSONB, `ddl-auto=validate`; SQL `create-` / `alter-…-backfill` / `rollback-challenge-required-endpoints.sql` **aplicado en producción** (09/12: 12 retos, 42 filas); falta el contract (dejar de leer y borrar el JSONB). **B01** (índices de rutas calientes): `create-` / `rollback-hot-path-indexes.sql` (`CONCURRENTLY`, sin transacción) ensayado en copia y en `init-db.sql`; preventivo con el volumen actual; sin aplicar en producción. B03+ sin empezar. Backup antes. |

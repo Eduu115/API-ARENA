@@ -1,10 +1,11 @@
-// TODO(content): official Gubia logo kit. URL is https://gubiadigital.es
+// Logos copied from the Gubia Digital brand kit (repo gubia-digital, web/public/brand). Do not recolor them.
 export const GUBIA_URL = "https://gubiadigital.es";
 
-export const GUBIA_NAME = "Gubia";
-export const GUBIA_WORDMARK = "/brand/gubia/wordmark.svg";
-export const GUBIA_WORDMARK_WIDTH = 72;
-export const GUBIA_WORDMARK_HEIGHT = 18;
+export const GUBIA_NAME = "Gubia Digital";
+/** For light backgrounds. */
+export const GUBIA_LOGO = "/brand/gubia/lockup-horizontal-a-color.svg";
+/** For dark backgrounds. */
+export const GUBIA_LOGO_DARK = "/brand/gubia/lockup-horizontal-a-blanco.svg";
 
 /** Placeholder href until GUBIA_URL is an absolute site. */
 export function gubiaHref() {

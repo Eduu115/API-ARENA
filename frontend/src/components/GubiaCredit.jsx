@@ -1,30 +1,21 @@
-import {
-  GUBIA_WORDMARK,
-  GUBIA_WORDMARK_HEIGHT,
-  GUBIA_WORDMARK_WIDTH,
-  gubiaHref,
-} from "../brand/gubia";
+import { GUBIA_LOGO, GUBIA_LOGO_DARK, GUBIA_NAME, gubiaHref } from "../brand/gubia";
 import "./gubia-credit.css";
 
-export default function GubiaCredit() {
-  const href = gubiaHref();
-  const external = href.startsWith("http://") || href.startsWith("https://");
+/** Linked logo. CSS shows the version that matches the theme. The kit asks for at least 120px of width. */
+export function GubiaLogo() {
+  return (
+    <a className="gubia-logo" href={gubiaHref()} target="_blank" rel="noopener noreferrer" aria-label={GUBIA_NAME}>
+      <img className="gubia-logo-dark" src={GUBIA_LOGO_DARK} alt="" width="124" height="48" />
+      <img className="gubia-logo-light" src={GUBIA_LOGO} alt="" width="124" height="48" />
+    </a>
+  );
+}
 
+export default function GubiaCredit() {
   return (
     <p className="gubia-credit">
       <span>Developed by</span>
-      <a
-        href={href}
-        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        onClick={external ? undefined : (event) => event.preventDefault()}
-      >
-        <img
-          src={GUBIA_WORDMARK}
-          alt="Gubia"
-          width={GUBIA_WORDMARK_WIDTH}
-          height={GUBIA_WORDMARK_HEIGHT}
-        />
-      </a>
+      <GubiaLogo />
     </p>
   );
 }

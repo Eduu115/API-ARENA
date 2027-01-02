@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Sobre el desarrollador",
-    "description": "Sobre el desarrollador de API Arena. La biografía, la trayectoria, la cronología, los enlaces y el contacto de esta página aún no están publicados."
+    "description": "Quién hace API Arena y de dónde sale: la historia del proyecto, la motivación, la trayectoria de Eduardo Serrano y cómo contactar."
   },
   "breadcrumb": {
     "aria": "Miga de pan",
@@ -11,53 +11,81 @@
   "eyebrow": "Desarrollador",
   "titleBefore": "Sobre",
   "titleEm": "el desarrollador",
-  "lede": "Esta página trata de la persona que desarrolla API Arena. La biografía todavía no está publicada.",
-  "notice": "Los datos que faltan están marcados como TODO(content).",
-  "portrait": "TODO(content)",
+  "lede": "Soy Edu y hago API Arena yo solo, en mi tiempo libre. Aquí te cuento de dónde sale.",
+  "portrait": "Retrato de Eduardo Serrano",
   "nameLabel": "Nombre",
-  "name": "TODO(content)",
+  "name": "Eduardo Serrano",
   "roleLabel": "Rol",
-  "role": "TODO(content)",
+  "role": "Desarrollador backend",
   "story": {
     "heading": "Historia",
-    "body": "TODO(content)"
+    "body": "API Arena empezó en enero de 2026 como proyecto final de mi ciclo de Desarrollo de Aplicaciones Web, que terminó con Matrícula de Honor. Podría haberse quedado ahí, pero me apetecía que la usara más gente, así que la he seguido desarrollando cuando he podido."
   },
   "motivation": {
     "heading": "Motivación",
-    "body": "TODO(content)"
+    "body": "Cuando estudiaba echaba de menos hacer APIs de verdad y que algo me dijera si estaban bien, más allá de \"a mí me funciona\". Por eso aquí tu API se compila, se arranca y recibe peticiones HTTP reales."
   },
   "background": {
     "heading": "Trayectoria",
-    "body": "TODO(content)"
+    "body": "Trabajo como desarrollador en Madrid y estudio el Grado en Ingeniería Informática. Lo que más me gusta es llevar un sistema de principio a fin: diseñarlo, construirlo y mantenerlo en marcha."
   },
   "stack": {
     "heading": "Stack",
-    "items": ["TODO(content)", "TODO(content)", "TODO(content)"]
+    "items": [
+      "Java",
+      "Spring Boot",
+      "Kafka",
+      "PostgreSQL",
+      "Redis",
+      "React",
+      "Docker",
+      "GitHub Actions"
+    ]
   },
   "timeline": {
     "heading": "Cronología del proyecto",
     "items": [
-      { "when": "TODO(content)", "what": "TODO(content)" },
-      { "when": "TODO(content)", "what": "TODO(content)" },
-      { "when": "TODO(content)", "what": "TODO(content)" }
+      {
+        "when": "Enero de 2026",
+        "what": "Primer commit."
+      },
+      {
+        "when": "Principios de mayo de 2026",
+        "what": "Primer despliegue."
+      },
+      {
+        "when": "Finales de mayo de 2026",
+        "what": "Presentación como proyecto final del ciclo, con Matrícula de Honor."
+      },
+      {
+        "when": "Enero de 2027",
+        "what": "Alpha."
+      }
     ]
   },
   "links": {
     "heading": "Enlaces",
     "items": [
-      { "label": "TODO(content)", "href": "TODO(content)" },
-      { "label": "TODO(content)", "href": "TODO(content)" }
+      {
+        "label": "Portfolio",
+        "href": "https://portfolio.eduardoserranotrenado.com/es"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Eduu115"
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://www.linkedin.com/in/eduardo-serrano-trenado"
+      }
     ]
   },
   "contact": {
     "heading": "Contacto",
-    "body": "TODO(content)"
+    "body": "Si encuentras un fallo o se te ocurre un reto, escríbeme por LinkedIn o abre una issue en GitHub."
   },
   "company": {
-    "heading": "Gubia",
-    "name": "Gubia",
-    "body": "TODO(content)",
-    "urlLabel": "URL",
-    "url": "https://gubiadigital.es"
+    "heading": "Gubia Digital",
+    "body": "Gubia Digital es el nombre con el que publico mis proyectos y las webs que hago para comercios."
   }
 }

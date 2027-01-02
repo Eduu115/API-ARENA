@@ -331,8 +331,8 @@ class EmailDispatchServiceTest {
         assertTrue(email.html().contains(BASE + "/" + locale + "/terminos"));
         assertTrue(email.text().contains(BASE + "/" + locale + "/privacidad"));
         assertTrue(email.html().contains("Developed by <a href=\"https://gubiadigital.es\""));
-        assertTrue(email.html().contains(">Gubia</a>"));
-        assertTrue(email.text().contains("Developed by Gubia"));
+        assertTrue(email.html().contains(">Gubia Digital</a>"));
+        assertTrue(email.text().contains("Developed by Gubia Digital"));
         assertFalse(email.html().contains("%s"), "unreplaced %s in html");
         assertFalse(email.text().contains("%s"), "unreplaced %s in text");
         assertFalse(email.html().contains("{{"), email.html());

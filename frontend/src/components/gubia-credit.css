@@ -1,7 +1,7 @@
 .gubia-credit {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   margin: 10px 0 0;
   color: var(--muted, var(--arena-text-muted));
   font-family: "Share Tech Mono", "Share Tech Mono Fallback", monospace;
@@ -10,25 +10,25 @@
   line-height: 1;
 }
 
-.gubia-credit a {
+.gubia-logo {
   display: inline-flex;
-  color: inherit;
-  text-decoration: none;
-  opacity: 0.9;
 }
 
-.gubia-credit a:hover {
-  color: var(--cyan, var(--arena-primary));
-  opacity: 1;
-}
-
-.gubia-credit img {
+.gubia-logo img {
   display: block;
-  height: 18px;
-  width: 72px;
+  width: 124px;
+  height: 48px;
 }
 
-/* Landing stays dark. Only the app footer follows the light theme. */
-[data-theme="light"] .app-footer .gubia-credit img {
-  filter: brightness(0.55);
+.gubia-logo .gubia-logo-light {
+  display: none;
+}
+
+/* Landing stays dark. The app footer and the about page follow the light theme. */
+[data-theme="light"] :is(.app-footer, .about-page) .gubia-logo-dark {
+  display: none;
+}
+
+[data-theme="light"] :is(.app-footer, .about-page) .gubia-logo-light {
+  display: block;
 }

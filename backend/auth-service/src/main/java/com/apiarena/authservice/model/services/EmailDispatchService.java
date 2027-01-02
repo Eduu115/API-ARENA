@@ -38,7 +38,7 @@ public class EmailDispatchService {
     private static final String FONT_BODY = "Syne,'Segoe UI',Arial,sans-serif";
     private static final String FONT_MONO = "'Share Tech Mono','Courier New',Courier,monospace";
 
-    /** TODO(content): official Gubia logo kit. Site: https://gubiadigital.es */
+    /** Text credit only: email clients such as Gmail do not show the SVG logos of the brand kit. */
     private static final String GUBIA_URL = "https://gubiadigital.es";
 
     private final EmailProperties emailProperties;
@@ -879,7 +879,7 @@ public class EmailDispatchService {
             text.append(emailProperties.getSupportPrivacyEmail()).append("\n\n");
         }
         text.append(legalLinksText(lang));
-        text.append("Developed by Gubia");
+        text.append("Developed by Gubia Digital");
         if (!GUBIA_URL.isBlank()) {
             text.append(" (").append(GUBIA_URL.trim()).append(")");
         }
@@ -917,7 +917,7 @@ public class EmailDispatchService {
         return "<p class=\"text-muted\" style=\"margin:12px 0 0;font-family:" + FONT_BODY
                 + ";font-size:12px;line-height:1.5;color:" + MUTED + ";\">Developed by "
                 + "<a href=\"" + esc(href) + "\" style=\"color:" + MUTED
-                + ";text-decoration:underline;\">Gubia</a></p>";
+                + ";text-decoration:underline;\">Gubia Digital</a></p>";
     }
 
     private String legalLinksHtml(String locale) {
