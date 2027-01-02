@@ -17,6 +17,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,6 +44,7 @@ import com.apiarena.submissionservice.model.dto.TeacherPenaltyApplyRequest;
 import com.apiarena.submissionservice.model.dto.TeacherPenaltiesBatchConfirmRequest;
 import com.apiarena.submissionservice.model.dto.TeacherSubmissionReviewRequest;
 import com.apiarena.submissionservice.model.services.ISubmissionService;
+import com.apiarena.submissionservice.model.services.InvalidZipException;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -77,6 +79,12 @@ public class SubmissionController {
         CreateSubmissionResponse response = submissionService.createSubmission(challengeId, userId, file, bypassRateLimit,
                 developmentTimeSeconds);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    /** Rejected before the submission is saved, so it does not spend an attempt. */
+    @ExceptionHandler(InvalidZipException.class)
+    public ResponseEntity<Map<String, String>> invalidZip(InvalidZipException e) {
+        return ResponseEntity.badRequest().body(Map.of("code", e.getCode().name(), "message", e.getMessage()));
     }
 
     @GetMapping("/challenge/{challengeId}/attempt-status")
