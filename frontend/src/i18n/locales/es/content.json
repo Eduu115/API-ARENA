@@ -35,6 +35,7 @@
     "empty": "La hoja de ruta todavía no está publicada.",
     "phase": "Fase",
     "shipped": "Completado",
+    "estimated": "fechas futuras estimadas",
     "progress": "{{done}}/{{total}} fases completadas",
     "label": {
       "now": "Ahora",
@@ -47,8 +48,8 @@
       "PLANNED": "Planificado"
     },
     "milestone": {
-      "alpha": "Alpha",
-      "beta": "Beta",
+      "alpha": "Alpha · 19 de enero de 2027",
+      "beta": "Beta · abril–mayo de 2027",
       "golive": "Go Live · fin de la beta"
     }
   },

@@ -35,6 +35,7 @@
     "empty": "The roadmap is not published yet.",
     "phase": "Phase",
     "shipped": "Shipped",
+    "estimated": "future dates are estimates",
     "progress": "{{done}}/{{total}} phases shipped",
     "label": {
       "now": "Now",
@@ -47,8 +48,8 @@
       "PLANNED": "Planned"
     },
     "milestone": {
-      "alpha": "Alpha",
-      "beta": "Beta",
+      "alpha": "Alpha · January 19, 2027",
+      "beta": "Beta · April–May 2027",
       "golive": "Go Live · beta complete"
     }
   },

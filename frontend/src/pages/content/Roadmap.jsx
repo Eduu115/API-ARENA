@@ -11,21 +11,25 @@ const GLYPH = { DONE: "✓", IN_PROGRESS: "▶", PLANNED: "◇" };
 
 // Release milestones, drawn as a divider before the phase that opens them.
 // ponytail: keyed by phase slug in code; move to a roadmap_phases column if the roadmap gets an editor.
-const MILESTONE_BEFORE = { competition: "alpha", academy: "beta", linkedin: "golive" };
+const MILESTONE_BEFORE = { "present-python": "alpha", "new-technologies": "beta", linkedin: "golive" };
 
-// Seeded relative labels are English; dates stay as stored.
+// Seeded labels are English.
 const RELATIVE_LABEL = { now: "roadmap.label.now", next: "roadmap.label.next", later: "roadmap.label.later" };
+
+const MONTHS_ES = { Jan: "Ene", Apr: "Abr", Aug: "Ago", Dec: "Dic" };
+const localDate = (label, locale) =>
+  locale === "es" ? String(label || "").replace(/Jan|Apr|Aug|Dec/g, (month) => MONTHS_ES[month]) : label;
 
 const toneOf = (status) => TONE[status] || "next";
 const pad = (n) => String(n).padStart(2, "0");
 
-function Phase({ phase, index, era, t }) {
+function Phase({ phase, index, era, locale, t }) {
   const tone = toneOf(phase.status);
   const num = pad(index + 1);
   const side = index % 2 === 0 ? "left" : "right";
   const statusLabel = t(`roadmap.status.${phase.status}`, phase.status);
   const labelKey = RELATIVE_LABEL[String(phase.targetLabel || "").trim().toLowerCase()];
-  const targetLabel = labelKey ? t(labelKey) : phase.targetLabel;
+  const targetLabel = labelKey ? t(labelKey) : localDate(phase.targetLabel, locale);
   const milestone = MILESTONE_BEFORE[phase.slug];
 
   return (
@@ -143,7 +147,7 @@ export default function Roadmap() {
 
       {total > 0 && (
         <div className="rm-progress">
-          <div className="rm-progress-meta">// {t("roadmap.progress", { done, total })}</div>
+          <div className="rm-progress-meta">// {t("roadmap.progress", { done, total })} · {t("roadmap.estimated")}</div>
           <div
             className="rm-progress-bar"
             role="img"
@@ -164,6 +168,7 @@ export default function Roadmap() {
               phase={phase}
               index={index}
               era={index === 0 || phases[index - 1].status !== phase.status}
+              locale={locale}
               t={t}
             />
           ))}

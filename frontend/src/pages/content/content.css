@@ -80,6 +80,15 @@
   line-height: 1.65;
 }
 
+/* The global reset removes margins and bullets; the posts are written in Markdown and need them. */
+.content-body > * + * { margin-top: 14px; }
+.content-body h2 { margin-top: 32px; font-size: 24px; }
+.content-body h3 { margin-top: 24px; font-size: 19px; }
+.content-body ul { list-style: disc; padding-left: 22px; }
+.content-body ol { list-style: decimal; padding-left: 22px; }
+.content-body li + li { margin-top: 8px; }
+.content-body a { color: var(--cyan); text-decoration: underline; }
+
 .content-body pre,
 .content-md pre {
   overflow-x: auto;
