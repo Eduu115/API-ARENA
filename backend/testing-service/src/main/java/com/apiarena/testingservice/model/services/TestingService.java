@@ -499,7 +499,7 @@ public class TestingService {
 
         double avg = samples > 0 ? (double) totalMs / samples : 999;
         double p95Est = avg * 1.5;
-        int rps = avg > 0 ? (int) (1000.0 / avg) : 0;
+        int rps = estimatedRps(avg);
 
         int sLatency = perfPointsContinuous(avg, targetLatencyMs, 50);
         int sP95 = perfPointsContinuous(p95Est, targetP95Ms * 1.4, 50);
@@ -516,6 +516,14 @@ public class TestingService {
         results.add(perfResult(sid, path, "Success rate (sampled GETs)", "100%", okCount + "/" + samples, sOk, 50));
 
         return results;
+    }
+
+    /**
+     * Requests per second one client gets at this average latency. Samples are whole milliseconds, so an
+     * API that always answers in under 1 ms averages 0: that is the fastest case, not 0 RPS.
+     */
+    static int estimatedRps(double avgMs) {
+        return (int) (1000.0 / Math.max(avgMs, 0.1));
     }
 
     /**

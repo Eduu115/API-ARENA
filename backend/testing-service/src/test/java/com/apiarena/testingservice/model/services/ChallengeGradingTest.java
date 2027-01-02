@@ -126,6 +126,13 @@ class ChallengeGradingTest {
         assertEquals(true, list.getScoreAwarded() <= Math.round(300 * 0.45), "an object got full marks as a list");
     }
 
+    @Test
+    void answeringInUnderOneMillisecondIsTheFastestThroughputNotZero() {
+        assertEquals(10_000, TestingService.estimatedRps(0));
+        assertEquals(10_000, TestingService.estimatedRps(0.025)); // 1 ms in one of the 40 samples
+        assertEquals(357, TestingService.estimatedRps(2.8));
+    }
+
     private List<TestResultDTO> run(List<Map<String, Object>> endpoints) {
         RunTestsRequest request = new RunTestsRequest();
         request.setSubmissionId(1L);
