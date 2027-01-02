@@ -12,6 +12,7 @@ import { NavIcon, IconBell, IconSun, IconMoon } from "./topbar/TopbarIcons";
 import { useLocalizedPath } from "../routes/LocaleLayout";
 import { stripLocalePathname } from "../lib/localeRoutes";
 import { isContentPath } from "../lib/contentPaths";
+import { useSocialEnabled } from "../hooks/useSocialEnabled";
 import "./Topbar.css";
 
 const MIN_RANKED_CHALLENGES = 3;
@@ -31,7 +32,7 @@ const NAV_ITEMS_AUTH = [
   { label: "Friends", path: "/friends", icon: "friends" },
   { label: "Leaderboard", path: "/leaderboard", icon: "leaderboard" },
   { label: "News & Upcoming", path: "/roadmap", icon: "news", matchContent: true },
-  { label: "Social", path: "/social", icon: "social", beta: true, iconOnly: true },
+  { label: "Social", path: "/social", icon: "social", beta: true, iconOnly: true, social: true },
   { label: "Docs", path: "/docs", icon: "docs", iconOnly: true },
   { label: "Replay", path: "/replay", icon: "replay", iconOnly: true },
 ];
@@ -53,7 +54,9 @@ export default function Topbar({
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [pushToasts, setPushToasts] = useState([]);
   const pushDismissRef = useRef(null);
-  const navItems = isAuthenticated ? NAV_ITEMS_AUTH : NAV_ITEMS_GUEST;
+  const socialEnabled = useSocialEnabled(isAuthenticated);
+  const navItems = (isAuthenticated ? NAV_ITEMS_AUTH : NAV_ITEMS_GUEST)
+    .filter((item) => !item.social || socialEnabled);
   const labeledNavItems = navItems.filter((item) => !item.iconOnly);
   const iconNavItems = navItems.filter((item) => item.iconOnly);
   const { isDark, toggleTheme } = useTheme();
