@@ -261,7 +261,7 @@ export const DOC_DOCUMENTS = [
         id: "cards",
         heading: "Leer una tarjeta",
         paragraphs: [
-          "Cada tarjeta muestra dificultad, categoría, origen (legacy vs community), puntos, fragmento de descripción y estadísticas de la comunidad (intentos, resueltos). Tu mejor nota aparece cuando tienes historial en ese challenge.",
+          "Cada tarjeta muestra dificultad, categoría, origen (la letra de la esquina: L de legacy, C de community), puntos, fragmento de descripción y estadísticas de la comunidad (intentos, resueltos). Tu mejor nota aparece cuando tienes historial en ese challenge.",
           "Haz clic en la tarjeta para abrir la página de detalle del challenge — el briefing público antes de comprometerte con una sesión cronometrada."
         ],
         bullets: [
