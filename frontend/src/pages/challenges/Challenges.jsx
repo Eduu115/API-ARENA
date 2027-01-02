@@ -5,6 +5,9 @@ import Topbar from '../../components/Topbar';
 import BottomNav from '../../components/BottomNav';
 import CustomCursor from '../../components/CustomCursor';
 import * as challengesApi from '../../lib/challengesApi';
+import { getGlobalUserRank } from '../../lib/leaderboardApi';
+import { getMySubmissions } from '../../lib/submissionsApi';
+import { useAuth } from '../../context/AuthContext';
 import './challenges.css';
 import TutorialTour from '../../components/tutorial/TutorialTour';
 import { DOCS_PATHS } from '../../tutorial/tourDefinitions';
@@ -37,6 +40,19 @@ function mapApiToCard(api) {
     glow: glowMap[diff] ?? 'ch-glow-cyan',
     accentColor: accentMap[diff] ?? 'var(--cyan)',
   };
+}
+
+/** Best result of the user in each challenge: { [challengeId]: { status, bestScore } }. */
+function resultsByChallenge(submissions) {
+  const results = {};
+  for (const s of Array.isArray(submissions) ? submissions : []) {
+    const r = (results[s.challengeId] ??= { status: 'attempted' });
+    if (s.status === 'COMPLETED') {
+      r.status = 'completed';
+      r.bestScore = Math.max(r.bestScore ?? 0, Math.round(Number(s.totalScore ?? 0)));
+    }
+  }
+  return results;
 }
 
 function ChallengeCard({ challenge, spotlight = false }) {
@@ -179,7 +195,10 @@ export default function Challenges() {
   };
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const [challenges, setChallenges]   = useState([]);
+  const { user } = useAuth();
+  const [apiChallenges, setChallenges] = useState([]);
+  const [myResults, setMyResults]     = useState({});
+  const [myRank, setMyRank]           = useState(null);
   const [categories, setCategories]   = useState(['All']);
   const [loading, setLoading]         = useState(true);
   const [error, setError]             = useState(null);
@@ -214,6 +233,25 @@ export default function Challenges() {
     load();
     return () => { cancelled = true; };
   }, [diffFilter, catFilter, search, t]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setMyResults({});
+    setMyRank(null);
+    if (!user?.id) return undefined;
+    getMySubmissions()
+      .then((list) => { if (!cancelled) setMyResults(resultsByChallenge(list)); })
+      .catch(() => {});
+    getGlobalUserRank(user.id)
+      .then((data) => { if (!cancelled) setMyRank(data?.rank ?? null); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  const challenges = useMemo(
+    () => apiChallenges.map((c) => ({ ...c, ...myResults[c.id] })),
+    [apiChallenges, myResults],
+  );
 
   const diffFilterOptions = useMemo(
     () => [
@@ -417,7 +455,7 @@ export default function Challenges() {
             </div>
             <div className="ch-stat-row">
               <span className="ch-stat-row-label">{t('sidebar.bestRank')}</span>
-              <span className="ch-stat-row-val purple">#3</span>
+              <span className="ch-stat-row-val purple">{myRank ? `#${myRank}` : '—'}</span>
             </div>
             <div className="ch-stat-row">
               <span className="ch-stat-row-label">{t('sidebar.totalPts')}</span>
