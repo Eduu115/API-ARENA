@@ -59,7 +59,7 @@ function ChallengeCard({ challenge, spotlight = false }) {
   const { t } = useTranslation('challenges');
   const navigate = useNavigateLocalized();
   const {
-    id, title, difficulty, category, isNew,
+    id, title, difficulty, isNew,
     description, skills = [], submissions, solved, avgTime, points,
     status, bestScore, maxScore, scoreFill, scoreValColor,
     statusIcon, statusIconColor, statusTip, ptsColor,
@@ -74,6 +74,7 @@ function ChallengeCard({ challenge, spotlight = false }) {
     extreme: 'ch-badge-extreme',
   }[difficulty] ?? 'ch-badge-cat';
 
+  const originKey = origin === 'COMMUNITY' ? 'community' : 'legacy';
   const hasScore = bestScore !== undefined && maxScore !== undefined;
   const scorePct = hasScore ? ((bestScore / maxScore) * 100).toFixed(1) : null;
 
@@ -84,6 +85,9 @@ function ChallengeCard({ challenge, spotlight = false }) {
       onClick={() => navigate(`/challenges/${challenge.slug || id}`)}
     >
       <div className="ch-card-accent" style={{ background: accentColor }} />
+      <span className={`ch-card-origin ch-card-origin--${originKey}`} role="img" aria-label={t(originKey)} title={t(originKey)}>
+        {t(originKey).charAt(0)}
+      </span>
       <div className="ch-card-inner">
         <div className="ch-card-head">
           <div className="ch-card-tags">
@@ -91,10 +95,6 @@ function ChallengeCard({ challenge, spotlight = false }) {
               {['easy', 'medium', 'hard', 'expert', 'extreme'].includes(difficulty)
                 ? t(`difficulty.${difficulty}`)
                 : difficulty}
-            </span>
-            <span className="ch-badge ch-badge-cat">{category}</span>
-            <span className={`ch-badge ${origin === 'COMMUNITY' ? 'ch-badge-community' : 'ch-badge-legacy'}`}>
-              {origin === 'COMMUNITY' ? t('community') : t('legacy')}
             </span>
             {featured && <span className="ch-badge ch-badge-new">{t('featuredBadge')}</span>}
             {isNew && <span className="ch-badge ch-badge-new">{t('new')}</span>}

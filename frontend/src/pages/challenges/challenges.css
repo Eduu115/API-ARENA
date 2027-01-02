@@ -755,6 +755,27 @@
   left: 0; top: 0; bottom: 0;
   width: 3px;
 }
+/* Origin mark: L (legacy) or C (community) in the top-right corner. */
+.ch-card-origin {
+  position: absolute;
+  top: 0; right: 0;
+  width: 36px; height: 36px;
+  padding: 6px 7px 0 0;
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--cyan);
+  background: linear-gradient(
+    to bottom left,
+    color-mix(in srgb, currentColor 10%, transparent) calc(50% - 1.5px),
+    color-mix(in srgb, currentColor 50%, transparent) calc(50% - 0.75px),
+    transparent 50%
+  );
+}
+.ch-card-origin--community { color: var(--green); }
+
 .ch-card.ch-completed { opacity: 0.75; }
 .ch-card.ch-completed::before { opacity: 0.4; }
 

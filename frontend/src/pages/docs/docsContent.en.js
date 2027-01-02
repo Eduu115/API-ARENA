@@ -261,7 +261,7 @@ export const DOC_DOCUMENTS = [
         id: "cards",
         heading: "Reading a card",
         paragraphs: [
-          "Each card shows difficulty, category, origin (legacy vs community), points, description snippet, and community stats (attempts, solves). Your best score appears when you have history on that challenge.",
+          "Each card shows difficulty, category, origin (the letter in the corner: L for legacy, C for community), points, description snippet, and community stats (attempts, solves). Your best score appears when you have history on that challenge.",
           "Click the card to open the challenge detail page — the public briefing before you commit to a timed run."
         ],
         bullets: [
