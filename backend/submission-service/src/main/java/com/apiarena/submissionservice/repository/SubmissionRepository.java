@@ -23,6 +23,8 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
             @Param("statuses") Collection<Submission.Status> statuses,
             @Param("before") LocalDateTime before);
 
+    long countByStatusInAndIdLessThan(Collection<Submission.Status> statuses, Long id);
+
     List<Submission> findByZipFilePathIsNotNullAndCreatedAtBefore(LocalDateTime cutoff);
 
     List<Submission> findByUserIdInOrderByCreatedAtDesc(List<Long> userIds);

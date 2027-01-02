@@ -40,6 +40,8 @@ public class SubmissionDTO {
     private BigDecimal previousBestScore;
     private Boolean isFirstCompletion;
     private boolean attemptRefunded;
+    /** Submissions that go before this one; null when it is not waiting for a build slot. */
+    private Integer submissionsAhead;
     private Integer developmentTimeSeconds;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

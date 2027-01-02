@@ -272,6 +272,8 @@
     },
     "processing": {
       "pending": "Waiting in queue...",
+      "queued_one": "In queue: {{count}} submission ahead of you",
+      "queued_other": "In queue: {{count}} submissions ahead of you",
       "building": "Building your project...",
       "testing": "Running tests against your API..."
     },
