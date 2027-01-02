@@ -206,8 +206,8 @@ public class SubmissionService implements ISubmissionService {
 
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         LocalDateTime startOfDayUtc = LocalDate.now(ZoneOffset.UTC).atStartOfDay();
-        long usedToday = submissionRepository.countByUserIdAndChallengeIdAndCreatedAtGreaterThanEqual(
-                userId, challengeId, startOfDayUtc);
+        long usedToday = submissionRepository.countByUserIdAndChallengeIdAndAttemptRefundedAndCreatedAtGreaterThanEqual(
+                userId, challengeId, false, startOfDayUtc);
 
         if (usedToday >= maxAttemptsPerDayPerChallenge) {
             Instant nextUtcMidnight = LocalDate.now(ZoneOffset.UTC)
@@ -218,7 +218,7 @@ public class SubmissionService implements ISubmissionService {
                     (int) usedToday, maxAttemptsPerDayPerChallenge, nextUtcMidnight.toString());
         }
 
-        Optional<Submission> lastOpt = submissionRepository.findFirstByUserIdAndChallengeIdOrderByCreatedAtDesc(
+        Optional<Submission> lastOpt = submissionRepository.findFirstByUserIdAndChallengeIdAndAttemptRefundedFalseOrderByCreatedAtDesc(
                 userId, challengeId);
         if (lastOpt.isPresent()) {
             LocalDateTime nextAllowed = lastOpt.get().getCreatedAt().plusMinutes(timeLimitMin);
@@ -413,8 +413,8 @@ public class SubmissionService implements ISubmissionService {
                     sandboxServiceUrl, "/internal/sandbox/build", buildEntity);
 
             if (exec == null) {
-                recordReplay(submissionId, "BUILD", "BUILD_FAILED", "error", "Sandbox returned empty response", null);
-                updateStatus(submissionId, Submission.Status.FAILED, "Sandbox returned empty response");
+                log.error("Sandbox returned an empty response for submission {}", submissionId);
+                failByPlatform(submissionId, "BUILD", "BUILD_FAILED");
                 recordInfluxIfEnabled(submissionId, "FAILED", pipelineT0);
                 return;
             }
@@ -427,8 +427,13 @@ public class SubmissionService implements ISubmissionService {
             String sandboxStatus = Objects.toString(exec.get("status"), "");
             if ("FAILED".equals(sandboxStatus)) {
                 String err = Objects.toString(exec.get("errorMessage"), "Sandbox build failed");
-                recordReplay(submissionId, "BUILD", "BUILD_FAILED", "error", err, null);
-                updateStatus(submissionId, Submission.Status.FAILED, err);
+                if (Boolean.TRUE.equals(exec.get("platformFailure"))) {
+                    log.error("Sandbox could not build submission {}: {}", submissionId, err);
+                    failByPlatform(submissionId, "BUILD", "BUILD_FAILED");
+                } else {
+                    recordReplay(submissionId, "BUILD", "BUILD_FAILED", "error", err, null);
+                    updateStatus(submissionId, Submission.Status.FAILED, err);
+                }
                 recordInfluxIfEnabled(submissionId, "FAILED", pipelineT0);
                 return;
             }
@@ -472,9 +477,8 @@ public class SubmissionService implements ISubmissionService {
                     testingServiceUrl, "/internal/testing/run", testEntity);
 
             if (suite == null) {
-                recordReplay(submissionId, "TESTING", "TESTING_FAILED", "error",
-                        "Testing service returned empty response", null);
-                updateStatus(submissionId, Submission.Status.FAILED, "Testing service returned empty response");
+                log.error("Testing returned an empty response for submission {}", submissionId);
+                failByPlatform(submissionId, "TESTING", "TESTING_FAILED");
                 recordInfluxIfEnabled(submissionId, "FAILED", pipelineT0);
                 return;
             }
@@ -550,10 +554,7 @@ public class SubmissionService implements ISubmissionService {
 
         } catch (Exception e) {
             log.error("Submission pipeline failed for {}", submissionId, e);
-            recordReplay(submissionId, "PIPELINE", "PIPELINE_FAILED", "error",
-                    e.getMessage() != null ? e.getMessage() : "Pipeline failed", null);
-            updateStatus(submissionId, Submission.Status.FAILED,
-                    e.getMessage() != null ? e.getMessage() : "Pipeline failed");
+            failByPlatform(submissionId, "PIPELINE", "PIPELINE_FAILED");
             recordInfluxIfEnabled(submissionId, "FAILED", pipelineT0);
         } finally {
             try {
@@ -1454,6 +1455,24 @@ public class SubmissionService implements ISubmissionService {
         submissionRepository.save(submission);
 
         statusCacheService.cacheStatus(submission);
+    }
+
+    /**
+     * The submission failed because of us: gives the attempt back. Capped at one day's attempts per
+     * challenge, so a project that manages to break the platform cannot be sent without end.
+     * The cause goes to the log only, because it names internal hosts.
+     */
+    private void failByPlatform(Long submissionId, String stage, String eventType) {
+        String message = "The platform failed while grading this submission";
+        recordReplay(submissionId, stage, eventType, "error", message, null);
+        submissionRepository.findById(submissionId).ifPresent(sub -> {
+            long refundedToday = submissionRepository
+                    .countByUserIdAndChallengeIdAndAttemptRefundedAndCreatedAtGreaterThanEqual(
+                            sub.getUserId(), sub.getChallengeId(), true, LocalDate.now(ZoneOffset.UTC).atStartOfDay());
+            sub.setAttemptRefunded(refundedToday < maxAttemptsPerDayPerChallenge);
+            submissionRepository.save(sub);
+        });
+        updateStatus(submissionId, Submission.Status.FAILED, message);
     }
 
     @Override

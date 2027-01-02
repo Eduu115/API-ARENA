@@ -28,6 +28,8 @@ public class SandboxExecutionDTO {
     private LocalDateTime createdAt;
     private LocalDateTime startedAt;
     private LocalDateTime finishedAt;
+    /** It failed because of the platform, not of the submitted project. */
+    private boolean platformFailure;
 
     public static SandboxExecutionDTO fromEntity(SandboxExecution entity) {
         return SandboxExecutionDTO.builder()

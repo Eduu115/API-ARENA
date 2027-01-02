@@ -39,6 +39,7 @@ public class SubmissionDTO {
     private Integer eloChange;
     private BigDecimal previousBestScore;
     private Boolean isFirstCompletion;
+    private boolean attemptRefunded;
     private Integer developmentTimeSeconds;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -80,6 +81,7 @@ public class SubmissionDTO {
                 .eloChange(entity.getEloChange())
                 .previousBestScore(entity.getPreviousBestScore())
                 .isFirstCompletion(entity.getIsFirstCompletion())
+                .attemptRefunded(entity.isAttemptRefunded())
                 .developmentTimeSeconds(entity.getDevelopmentTimeSeconds())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())

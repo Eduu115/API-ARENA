@@ -155,6 +155,10 @@ public class Submission {
     @Column(name = "is_first_completion")
     private Boolean isFirstCompletion;
 
+    /** The platform failed, not the project: does not count for the daily limit or the cooldown. */
+    @Column(name = "attempt_refunded", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean attemptRefunded;
+
     /** Seconds from challenge session start to submit (client-reported, capped). */
     @Column(name = "development_time_seconds")
     private Integer developmentTimeSeconds;

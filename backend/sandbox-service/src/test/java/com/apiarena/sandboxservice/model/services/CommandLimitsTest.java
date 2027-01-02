@@ -56,6 +56,16 @@ class CommandLimitsTest {
         assertTrue(result.output().endsWith("the-error\n"));
     }
 
+    /** The first two are ours to forgive; the others are mistakes in the project. */
+    @Test
+    void tellsANetworkFailureFromAMistakeInTheProject() {
+        assertTrue(SandboxService.isNetworkFailure(
+                "[ERROR] Could not transfer artifact a:b:jar:1 from/to central (https://repo.maven.apache.org/maven2): timed out"));
+        assertTrue(SandboxService.isNetworkFailure("ERROR: failed to resolve source metadata for docker.io/library/maven"));
+        assertFalse(SandboxService.isNetworkFailure("[ERROR] Could not find artifact a:b:jar:1 in central"));
+        assertFalse(SandboxService.isNetworkFailure("[ERROR] COMPILATION ERROR : cannot find symbol"));
+    }
+
     private static void assertDoesNotAppear(Path file) {
         try {
             Thread.sleep(5000);
