@@ -14,6 +14,7 @@ import { getDocsUi } from "../src/pages/docs/docsUi.js";
 import { legalHead } from "../src/seo/legalMeta.js";
 import { GUBIA_URL } from "../src/brand/gubia.js";
 import {
+  ABOUT_PUBLISHED,
   AI_CRAWLERS,
   PRIVATE_PATHS,
   SEO_LASTMOD,
@@ -225,13 +226,13 @@ Students learning backend APIs, self-taught developers who want a measured score
 3. Upload a ZIP of a Maven Spring Boot project with pom.xml at the archive root.
 4. An isolated sandbox builds and runs the API.
 5. Real HTTP tests score functional behavior, performance, and REST design.
-6. An AI review adds the remaining points. XP and ELO update. A replay is stored for debugging.
+6. Automatic tips are added; they are not scored. XP and ELO update. A replay is stored for debugging.
 
 ## Scoring
 
 - Maximum score: 1000.
-- Technical HTTP tests: up to 800 (functional correctness 300, performance 300, REST design 200).
-- AI review: up to 200. The default rubric is heuristic. A language-model provider can be enabled per environment.
+- Technical HTTP tests: up to 1000 (functional correctness 375, performance 375, REST design 250).
+- Automatic tips: not scored. They come from a heuristic rubric and are for guidance only.
 - XP is cumulative progress. ELO is a separate competitive rating. Repeating a challenge below your best score on it is penalized.
 
 ## Languages
@@ -252,11 +253,11 @@ These links are previews (title, description, difficulty, category, time limit, 
 
 ${challengeLinks}
 
-## Developer
+${ABOUT_PUBLISHED ? `## Developer
 
 A public about page exists at ${absoluteUrl("en", "/about")} and ${absoluteUrl("es", "/about")}. Biography, background, timeline, links, contact, and company details are forthcoming.
 
-## Crawler policy
+` : ""}## Crawler policy
 
 Public pages may be indexed by search engines and by ${AI_CRAWLERS.join(", ")}. Private account, teacher, and admin areas are disallowed in ${SITE_URL}/robots.txt.
 `;
@@ -422,14 +423,16 @@ function collectPages(landing, challengesJson, leaderboard, teacher, content, do
         priority: "0.3",
       });
     }
-    pages.push({
-      locale,
-      path: "/about",
-      title: about[locale].meta.title,
-      description: about[locale].meta.description,
-      changefreq: "monthly",
-      priority: "0.5",
-    });
+    if (ABOUT_PUBLISHED) {
+      pages.push({
+        locale,
+        path: "/about",
+        title: about[locale].meta.title,
+        description: about[locale].meta.description,
+        changefreq: "monthly",
+        priority: "0.5",
+      });
+    }
     for (const challenge of challenges) {
       pages.push({
         locale,
@@ -720,13 +723,13 @@ for (const challenge of challenges) {
 if (llmsFull.includes("expectStatus") || llms.includes("expectStatus")) {
   fail("llms files include hidden test expectations");
 }
-for (const fact of ["800", "200", "ZIP", "sandbox", "ELO"]) {
+for (const fact of ["1000", "375", "250", "ZIP", "sandbox", "ELO"]) {
   if (!llms.includes(fact)) fail(`llms.txt missing ${fact}`);
 }
-if (!llms.includes(absoluteUrl("en", "/about")) || !llms.includes(absoluteUrl("es", "/about"))) {
+if (ABOUT_PUBLISHED && (!llms.includes(absoluteUrl("en", "/about")) || !llms.includes(absoluteUrl("es", "/about")))) {
   fail("llms.txt missing the about page");
 }
-if (!llms.includes("company details are forthcoming")) {
+if (ABOUT_PUBLISHED && !llms.includes("company details are forthcoming")) {
   fail("llms.txt about summary invents or drops the forthcoming notice");
 }
 
