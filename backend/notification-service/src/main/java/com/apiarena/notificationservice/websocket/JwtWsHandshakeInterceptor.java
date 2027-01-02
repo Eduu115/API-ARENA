@@ -4,15 +4,20 @@ import java.util.Map;
 
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
-import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.WebSocketHandler;
+import org.springframework.web.socket.WebSocketHttpHeaders;
 import org.springframework.web.socket.server.HandshakeInterceptor;
 
 import com.apiarena.notificationservice.config.IJwtService;
 
 import io.jsonwebtoken.Claims;
 
+/**
+ * Authenticates the handshake. Browsers cannot set an Authorization header on a WebSocket, so the client offers two
+ * subprotocols: {@link NotificationWebSocketHandler#SUB_PROTOCOL} and the JWT. It must never travel in the URL, which
+ * ends up in the access logs of both proxies.
+ */
 @Component
 public class JwtWsHandshakeInterceptor implements HandshakeInterceptor {
 
@@ -29,11 +34,11 @@ public class JwtWsHandshakeInterceptor implements HandshakeInterceptor {
             WebSocketHandler wsHandler,
             Map<String, Object> attributes
     ) {
-        if (!(request instanceof ServletServerHttpRequest servletRequest)) {
-            return false;
-        }
-        String token = servletRequest.getServletRequest().getParameter("access_token");
-        if (token == null || token.isBlank()) {
+        String token = new WebSocketHttpHeaders(request.getHeaders()).getSecWebSocketProtocol().stream()
+                .filter(offered -> !NotificationWebSocketHandler.SUB_PROTOCOL.equals(offered))
+                .findFirst()
+                .orElse("");
+        if (token.isBlank()) {
             return false;
         }
         try {
