@@ -29,10 +29,11 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
 
     List<Submission> findByUserIdAndChallengeIdOrderByCreatedAtDesc(Long userId, Long challengeId);
 
-    long countByUserIdAndChallengeIdAndCreatedAtGreaterThanEqual(Long userId, Long challengeId,
-            LocalDateTime createdAtMin);
+    long countByUserIdAndChallengeIdAndAttemptRefundedAndCreatedAtGreaterThanEqual(Long userId, Long challengeId,
+            boolean attemptRefunded, LocalDateTime createdAtMin);
 
-    Optional<Submission> findFirstByUserIdAndChallengeIdOrderByCreatedAtDesc(Long userId, Long challengeId);
+    Optional<Submission> findFirstByUserIdAndChallengeIdAndAttemptRefundedFalseOrderByCreatedAtDesc(
+            Long userId, Long challengeId);
 
     List<Submission> findByChallengeIdInAndStatusOrderByCompletedAtDescIdDesc(
             Collection<Long> challengeIds,

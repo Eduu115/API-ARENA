@@ -388,6 +388,7 @@ ALTER TABLE submissions ADD COLUMN IF NOT EXISTS teacher_zone_notes JSONB DEFAUL
 ALTER TABLE submissions ADD COLUMN IF NOT EXISTS teacher_structured_feedback JSONB;
 ALTER TABLE submissions ADD COLUMN IF NOT EXISTS teacher_score_bonuses JSONB DEFAULT '[]'::jsonb;
 ALTER TABLE submissions ADD COLUMN IF NOT EXISTS pipeline_total_score DECIMAL(6,2);
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS attempt_refunded BOOLEAN NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS replay_events (
     id BIGSERIAL PRIMARY KEY,

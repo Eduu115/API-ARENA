@@ -1251,10 +1251,10 @@ export default function SubmissionDetail() {
                 {sub.errorMessage && (
                   <div className="sd-panel sd-full-width">
                     <div className="sd-panel-head">
-                      <div className="sd-panel-title" style={{ color: 'var(--red)' }}>{t('detail.logs.error')}</div>
+                      <div className="sd-panel-title" style={{ color: 'var(--red)' }}>{t(sub.attemptRefunded ? 'detail.logs.platformError' : 'detail.logs.error')}</div>
                     </div>
                     <div className="sd-panel-body">
-                      <div className="sd-logs" style={{ color: 'var(--red)' }}>{sub.errorMessage}</div>
+                      <div className="sd-logs" style={{ color: 'var(--red)' }}>{sub.attemptRefunded ? t('detail.logs.platformErrorCopy') : sub.errorMessage}</div>
                     </div>
                   </div>
                 )}

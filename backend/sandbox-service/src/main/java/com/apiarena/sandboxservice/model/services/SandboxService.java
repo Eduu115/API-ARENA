@@ -11,6 +11,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -315,11 +316,11 @@ public class SandboxService {
         Long submissionId = request.getSubmissionId();
         String zipPathStr = request.getZipFilePath();
         if (zipPathStr == null || zipPathStr.isBlank()) {
-            return fail(submissionId, "zipFilePath is required");
+            return platformFailure(fail(submissionId, "zipFilePath is required"));
         }
         Path zipPath = Path.of(zipPathStr).toAbsolutePath().normalize();
         if (!Files.exists(zipPath)) {
-            return fail(submissionId, "ZIP not found at: " + zipPath);
+            return platformFailure(fail(submissionId, "ZIP not found at: " + zipPath));
         }
 
         executionRepository.findBySubmissionId(submissionId).ifPresent(executionRepository::delete);
@@ -340,7 +341,13 @@ public class SandboxService {
         try {
             if (Files.exists(workDir)) deleteRecursive(workDir);
             Files.createDirectories(workDir);
-            ZipExtractUtil.unzipFile(zipPath, workDir);
+            try {
+                ZipExtractUtil.unzipFile(zipPath, workDir);
+            } catch (FileSystemException e) {
+                throw e; // our disk, not their ZIP
+            } catch (IOException | IllegalArgumentException e) {
+                return failExecution(execution, "[BUILD] " + e.getMessage(), "The ZIP could not be extracted: " + e.getMessage());
+            }
             Optional<Path> pomOpt = findPom(workDir);
             if (pomOpt.isEmpty()) {
                 return failExecution(execution, "[BUILD] No pom.xml in ZIP", "No pom.xml in ZIP");
@@ -371,8 +378,13 @@ public class SandboxService {
                     .append(buildxBuilderName).append(")\n");
             pruneBuildxCache(projectRoot);
             if (buildResult.exitCode() != 0) {
-                return failExecution(execution, buildLog.toString(), buildResult.exitCode() == EXIT_STOPPED
-                        ? "Build stopped: it went over the time or disk limit" : "Docker build failed");
+                if (buildResult.exitCode() == EXIT_STOPPED) {
+                    return failExecution(execution, buildLog.toString(),
+                            "Build stopped: it went over the time or disk limit");
+                }
+                SandboxExecutionDTO failed = failExecution(execution, buildLog.toString(), "Docker build failed");
+                return isNetworkFailure(buildResult.output()) || dockerIsDown(projectRoot)
+                        ? platformFailure(failed) : failed;
             }
 
             createCandidateNetwork(workDir, submissionId);
@@ -417,14 +429,14 @@ public class SandboxService {
             buildLog.append(runResult.output());
             if (runResult.exitCode() != 0) {
                 removeCandidate(workDir, submissionId, imageName);
-                return failExecution(execution, buildLog.toString(), "Docker run failed");
+                return platformFailure(failExecution(execution, buildLog.toString(), "Docker run failed"));
             }
 
             int publishedPort = resolvePublishedPort(workDir, containerName, dindContainerPort);
             if (publishedPort <= 0) {
                 removeCandidate(workDir, submissionId, imageName);
-                return failExecution(execution, buildLog.toString(),
-                        "Could not resolve published port for candidate on " + dindPublishHost);
+                return platformFailure(failExecution(execution, buildLog.toString(),
+                        "Could not resolve published port for candidate on " + dindPublishHost));
             }
 
             boolean ready = waitForCandidateReady(dindPublishHost, publishedPort);
@@ -443,7 +455,8 @@ public class SandboxService {
                 }
                 removeCandidate(workDir, submissionId, imageName);
                 buildLog.append("[BUILD] Candidate not ready in time\n");
-                return failExecution(execution, buildLog.toString(), "Candidate API failed to start");
+                SandboxExecutionDTO failed = failExecution(execution, buildLog.toString(), "Candidate API failed to start");
+                return dockerIsDown(workDir) ? platformFailure(failed) : failed;
             }
 
             buildLog.append("[BUILD] Candidate ready at http://").append(dindPublishHost).append(":")
@@ -466,7 +479,7 @@ public class SandboxService {
             } catch (Exception cleanup) {
                 log.warn("Could not remove candidate {}: {}", submissionId, cleanup.getMessage());
             }
-            return failExecution(execution, buildLog.toString(), e.getMessage());
+            return platformFailure(failExecution(execution, buildLog.toString(), e.getMessage()));
         } finally {
             try {
                 deleteRecursive(workDir); // up to 512 MB of extracted files
@@ -738,6 +751,21 @@ public class SandboxService {
         execution.setErrorMessage(err);
         execution.setFinishedAt(LocalDateTime.now());
         return SandboxExecutionDTO.fromEntity(executionRepository.save(execution));
+    }
+
+    private static SandboxExecutionDTO platformFailure(SandboxExecutionDTO dto) {
+        dto.setPlatformFailure(true);
+        return dto;
+    }
+
+    /** Maven Central or the image registry did not answer. A dependency that does not exist says "Could not find artifact". */
+    static boolean isNetworkFailure(String buildOutput) {
+        return buildOutput.contains("Could not transfer artifact")
+                || buildOutput.contains("failed to resolve source metadata");
+    }
+
+    private boolean dockerIsDown(Path workDir) throws IOException, InterruptedException {
+        return runDockerCommand(List.of("docker", "info"), workDir, 15, false).exitCode() != 0;
     }
 
     private Optional<Path> findPom(Path root) throws IOException {

@@ -117,6 +117,12 @@
     "submitting": "Enviando...",
     "submitSolution": "Enviar solución",
     "submitFailed": "Error en la entrega",
+    "zipErrors": {
+      "EMPTY": "El archivo está vacío. No has gastado intento.",
+      "NOT_A_ZIP": "El archivo no es un ZIP válido o está dañado. Vuelve a comprimir el proyecto y súbelo otra vez. No has gastado intento.",
+      "TOO_LARGE": "El ZIP pesa más de 50 MB. Quita carpetas como target o node_modules y vuelve a subirlo. No has gastado intento.",
+      "NO_POM": "El ZIP no tiene un pom.xml. Comprime el proyecto Maven con el pom.xml en la raíz. No has gastado intento."
+    },
     "modalLabel": "Entrega en curso",
     "modalEyebrow": "ENTREGA EN CURSO",
     "modalTitle": "No cierres esta pestaña ni el navegador",
@@ -260,7 +266,9 @@
     "logs": {
       "build": "Logs de build",
       "test": "Logs de tests",
-      "error": "⚠ Error"
+      "error": "⚠ Error",
+      "platformError": "⚠ Fallo de la plataforma",
+      "platformErrorCopy": "Ha fallado API Arena, no tu código. Este intento no cuenta y no tienes que esperar: puedes volver a entregar ya."
     },
     "processing": {
       "pending": "En cola de espera...",
