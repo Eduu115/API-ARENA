@@ -1,5 +1,5 @@
-import { createContext, startTransition, useCallback, useContext, useEffect, useMemo } from 'react';
-import { Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { createContext, startTransition, useCallback, useContext, useEffect, useLayoutEffect, useMemo } from 'react';
+import { Navigate, Outlet, useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom';
 import i18n from '../i18n/index.js';
 import { isValidLocale, localePath, parsePathname, resolveEntryLocale } from '../lib/localeRoutes.js';
 import { setAppLocale } from '../lib/locale.js';
@@ -70,6 +70,13 @@ export default function LocaleLayout() {
       i18n.changeLanguage(next);
     }
   }, [locale]);
+
+  // A new page starts at the top. Back and forward keep the position the browser restores.
+  const navigationType = useNavigationType();
+  useLayoutEffect(() => {
+    if (navigationType !== 'POP' && !window.location.hash) window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the page changes
+  }, [path]);
 
   const value = useMemo(
     () => ({ locale: locale || resolveEntryLocale(), path }),
