@@ -101,7 +101,7 @@
         "num": "02",
         "title1": "Construye",
         "title2": "tu API",
-        "desc": "Entrega una API Spring Boot hoy (más stacks próximamente). Dockerízala, empaqueta el ZIP y súbelo a la arena."
+        "desc": "Entrega una API Spring Boot hoy (más stacks próximamente). Empaqueta el proyecto en un ZIP y súbelo a la arena. No hace falta Dockerfile."
       },
       {
         "num": "03",
@@ -169,7 +169,7 @@
     ]
   },
   "leaderboard": {
-    "live": "EN VIVO",
+    "live": "EJEMPLO",
     "colRank": "Pos.",
     "colPlayer": "Jugador",
     "colScore": "Nota",
@@ -209,7 +209,7 @@
   },
   "terminal": {
     "title": "apiarena · entrega #2847",
-    "live": "EN VIVO",
+    "live": "EJEMPLO",
     "totalScore": "★ TOTAL: 920 / 1.000 · POS. #3 ↑2",
     "lines": [
       { "type": "cmd", "text": "arena submit ./my-api --challenge crud-master" },
