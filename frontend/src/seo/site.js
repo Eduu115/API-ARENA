@@ -1,4 +1,4 @@
-import { GUBIA_NAME, GUBIA_WORDMARK, gubiaUrlOrNull } from "../brand/gubia.js";
+import { GUBIA_LOGO, GUBIA_NAME, gubiaUrlOrNull } from "../brand/gubia.js";
 import { localePath } from "../lib/localeRoutes.js";
 
 export const SITE_URL = "https://apiarena.net";
@@ -118,7 +118,7 @@ function gubiaOrganization() {
     "@type": "Organization",
     "@id": gubiaOrgId(),
     name: GUBIA_NAME,
-    logo: `${SITE_URL}${GUBIA_WORDMARK}`,
+    logo: `${SITE_URL}${GUBIA_LOGO}`,
   };
   const url = gubiaUrlOrNull();
   if (url) node.url = url;
@@ -265,34 +265,29 @@ export function docGraph(locale, { homeName, docsName, docTitle, docDescription,
   ]);
 }
 
-/** The about page still holds TODO(content) placeholders. Set to true, then run `npm run seo:check -- --write`. */
-export const ABOUT_PUBLISHED = false;
-
 const GUBIA_ID = `${SITE_URL}/#gubia`;
 const DEVELOPER_ID = `${SITE_URL}/#developer`;
 
-/**
- * Person + AboutPage for /about. Biography fields stay TODO(content).
- * Gubia links to https://gubiadigital.es; the company blurb is still a placeholder.
- */
-export function aboutGraph(locale, { homeName, aboutName, description }) {
+/** Person + AboutPage for /about. */
+export function aboutGraph(locale, {
+  homeName, aboutName, description, personName, jobTitle, companyDescription, sameAs,
+}) {
   const loc = locale === "es" ? "es" : "en";
   const url = absoluteUrl(loc, "/about");
   return graph([
     ...siteNodes(loc),
     {
-      "@type": "Organization",
-      "@id": GUBIA_ID,
-      name: "Gubia",
-      url: "https://gubiadigital.es",
-      description: "TODO(content)",
+      ...gubiaOrganization(),
+      description: companyDescription,
     },
     {
       "@type": "Person",
       "@id": DEVELOPER_ID,
-      name: "TODO(content)",
-      description: "TODO(content)",
+      name: personName,
+      jobTitle,
+      image: `${SITE_URL}/images/eduardo-serrano.webp`,
       url,
+      sameAs,
       affiliation: { "@id": GUBIA_ID },
     },
     {

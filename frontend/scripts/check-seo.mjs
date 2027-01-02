@@ -14,7 +14,6 @@ import { getDocsUi } from "../src/pages/docs/docsUi.js";
 import { legalHead } from "../src/seo/legalMeta.js";
 import { GUBIA_URL } from "../src/brand/gubia.js";
 import {
-  ABOUT_PUBLISHED,
   AI_CRAWLERS,
   PRIVATE_PATHS,
   SEO_LASTMOD,
@@ -212,7 +211,7 @@ English: ${absoluteUrl("en", "/")}
 Spanish: ${absoluteUrl("es", "/")}
 x-default: ${absoluteUrl("en", "/")}
 Alternate names: APIArena, API-Arena
-Developed by Gubia.${(GUBIA_URL || "").trim().startsWith("http") ? ` ${(GUBIA_URL || "").trim()}` : ""}
+Developed by Gubia Digital.${(GUBIA_URL || "").trim().startsWith("http") ? ` ${(GUBIA_URL || "").trim()}` : ""}
 Extended reference: ${SITE_URL}/llms-full.txt
 
 ## Who it is for
@@ -253,11 +252,11 @@ These links are previews (title, description, difficulty, category, time limit, 
 
 ${challengeLinks}
 
-${ABOUT_PUBLISHED ? `## Developer
+## Developer
 
-A public about page exists at ${absoluteUrl("en", "/about")} and ${absoluteUrl("es", "/about")}. Biography, background, timeline, links, contact, and company details are forthcoming.
+API Arena is developed by Eduardo Serrano. Story, background, timeline, and links: ${absoluteUrl("en", "/about")} and ${absoluteUrl("es", "/about")}.
 
-` : ""}## Crawler policy
+## Crawler policy
 
 Public pages may be indexed by search engines and by ${AI_CRAWLERS.join(", ")}. Private account, teacher, and admin areas are disallowed in ${SITE_URL}/robots.txt.
 `;
@@ -423,16 +422,14 @@ function collectPages(landing, challengesJson, leaderboard, teacher, content, do
         priority: "0.3",
       });
     }
-    if (ABOUT_PUBLISHED) {
-      pages.push({
-        locale,
-        path: "/about",
-        title: about[locale].meta.title,
-        description: about[locale].meta.description,
-        changefreq: "monthly",
-        priority: "0.5",
-      });
-    }
+    pages.push({
+      locale,
+      path: "/about",
+      title: about[locale].meta.title,
+      description: about[locale].meta.description,
+      changefreq: "monthly",
+      priority: "0.5",
+    });
     for (const challenge of challenges) {
       pages.push({
         locale,
@@ -613,6 +610,10 @@ const aboutLd = aboutGraph("en", {
   homeName: about.en.breadcrumb.home,
   aboutName: about.en.meta.title,
   description: about.en.meta.description,
+  personName: about.en.name,
+  jobTitle: about.en.role,
+  companyDescription: about.en.company.body,
+  sameAs: about.en.links.items.map((link) => link.href),
 });
 const aboutTypes = jsonLdTypes(aboutLd);
 for (const type of ["Person", "AboutPage", "BreadcrumbList"]) {
@@ -620,7 +621,7 @@ for (const type of ["Person", "AboutPage", "BreadcrumbList"]) {
 }
 const aboutLdJson = JSON.stringify(aboutLd);
 if (!aboutLdJson.includes(`${SITE_URL}/#gubia`)) fail("About JSON-LD missing Gubia organization");
-if (!aboutLdJson.includes("TODO(content)")) fail("About JSON-LD dropped the content placeholder");
+if (JSON.stringify([aboutLd, about]).includes("TODO(content)")) fail("About page still has TODO(content) placeholders");
 
 const generated = {
   "public/robots.txt": robotsTxt(),
@@ -726,11 +727,8 @@ if (llmsFull.includes("expectStatus") || llms.includes("expectStatus")) {
 for (const fact of ["1000", "375", "250", "ZIP", "sandbox", "ELO"]) {
   if (!llms.includes(fact)) fail(`llms.txt missing ${fact}`);
 }
-if (ABOUT_PUBLISHED && (!llms.includes(absoluteUrl("en", "/about")) || !llms.includes(absoluteUrl("es", "/about")))) {
+if (!llms.includes(absoluteUrl("en", "/about")) || !llms.includes(absoluteUrl("es", "/about"))) {
   fail("llms.txt missing the about page");
-}
-if (ABOUT_PUBLISHED && !llms.includes("company details are forthcoming")) {
-  fail("llms.txt about summary invents or drops the forthcoming notice");
 }
 
 if (errors.length) {

@@ -3,19 +3,12 @@ import Topbar from "../../components/Topbar";
 import BottomNav from "../../components/BottomNav";
 import CustomCursor from "../../components/CustomCursor";
 import SeoBreadcrumb from "../../components/SeoBreadcrumb";
+import { GubiaLogo } from "../../components/GubiaCredit";
 import { usePageMeta } from "../../lib/usePageMeta";
 import { aboutGraph } from "../../seo/site";
 import { useAppLocale } from "../../routes/LocaleLayout";
 import "../challenges/challenges.css";
 import "./about.css";
-
-function Copy({ value }) {
-  const text = value == null ? "" : String(value);
-  if (text.includes("TODO(content)")) {
-    return <span className="about-todo">{text}</span>;
-  }
-  return text;
-}
 
 export default function AboutPage() {
   const { t } = useTranslation("about");
@@ -33,6 +26,10 @@ export default function AboutPage() {
       homeName: t("breadcrumb.home"),
       aboutName: t("meta.title"),
       description,
+      personName: t("name"),
+      jobTitle: t("role"),
+      companyDescription: t("company.body"),
+      sameAs: links.map((link) => link.href),
     }),
   });
 
@@ -59,44 +56,39 @@ export default function AboutPage() {
                 <em>{t("titleEm")}</em>
               </h1>
               <p className="about-lede">{t("lede")}</p>
-              <p className="about-notice">{t("notice")}</p>
             </div>
           </header>
 
           <div className="about-identity">
-            <figure className="about-portrait">
-              <figcaption>
-                <Copy value={t("portrait")} />
-              </figcaption>
-            </figure>
+            <img className="about-portrait" src="/images/eduardo-serrano.webp" alt={t("portrait")} width="160" height="200" />
             <dl>
               <dt>{t("nameLabel")}</dt>
-              <dd><Copy value={t("name")} /></dd>
+              <dd>{t("name")}</dd>
               <dt>{t("roleLabel")}</dt>
-              <dd><Copy value={t("role")} /></dd>
+              <dd>{t("role")}</dd>
             </dl>
           </div>
 
           <section className="about-section">
             <h2>{t("story.heading")}</h2>
-            <p className="about-prose"><Copy value={t("story.body")} /></p>
+            <p className="about-prose">{t("story.body")}</p>
           </section>
 
           <section className="about-section">
             <h2>{t("motivation.heading")}</h2>
-            <p className="about-prose"><Copy value={t("motivation.body")} /></p>
+            <p className="about-prose">{t("motivation.body")}</p>
           </section>
 
           <section className="about-section">
             <h2>{t("background.heading")}</h2>
-            <p className="about-prose"><Copy value={t("background.body")} /></p>
+            <p className="about-prose">{t("background.body")}</p>
           </section>
 
           <section className="about-section">
             <h2>{t("stack.heading")}</h2>
             <ul className="about-stack">
               {stack.map((item, index) => (
-                <li key={index}><Copy value={item} /></li>
+                <li key={index}>{item}</li>
               ))}
             </ul>
           </section>
@@ -106,8 +98,8 @@ export default function AboutPage() {
             <ol className="about-timeline">
               {timeline.map((item, index) => (
                 <li key={index}>
-                  <time><Copy value={item.when} /></time>
-                  <span><Copy value={item.what} /></span>
+                  <time>{item.when}</time>
+                  <span>{item.what}</span>
                 </li>
               ))}
             </ol>
@@ -118,8 +110,12 @@ export default function AboutPage() {
             <dl className="about-links">
               {links.map((item, index) => (
                 <div key={index}>
-                  <dt><Copy value={item.label} /></dt>
-                  <dd><Copy value={item.href} /></dd>
+                  <dt>{item.label}</dt>
+                  <dd>
+                    <a href={item.href} target="_blank" rel="noopener noreferrer">
+                      {item.href.replace(/^https:\/\/(www\.)?|\/$/g, "")}
+                    </a>
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -127,15 +123,13 @@ export default function AboutPage() {
 
           <section className="about-section">
             <h2>{t("contact.heading")}</h2>
-            <p className="about-prose"><Copy value={t("contact.body")} /></p>
+            <p className="about-prose">{t("contact.body")}</p>
           </section>
 
           <section className="about-section about-company">
             <h2>{t("company.heading")}</h2>
-            <p className="about-prose"><Copy value={t("company.body")} /></p>
-            <p className="about-url">
-              {t("company.urlLabel")} <Copy value={t("company.url")} />
-            </p>
+            <p className="about-prose">{t("company.body")}</p>
+            <GubiaLogo />
           </section>
         </main>
       </div>
