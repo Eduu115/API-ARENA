@@ -10,6 +10,11 @@
   gap: 8px;
   margin: 0 0 28px;
   border-bottom: 1px solid var(--dim);
+  /* Stays under the top bar, so News and Changelog are reachable from anywhere in the page. */
+  position: sticky;
+  top: var(--ch-topbar-h, 72px);
+  z-index: 10;
+  background: var(--bg0);
 }
 
 .content-tab {
@@ -708,6 +713,9 @@
 }
 
 @media (max-width: 860px) {
+  .content-tabs { flex-wrap: nowrap; gap: 0; }
+  .content-tab { padding: 12px 10px; font-size: 13px; letter-spacing: 1px; }
+
   .rm-stat { align-items: flex-start; }
 
   .rm-phase::before { left: 28px; }
