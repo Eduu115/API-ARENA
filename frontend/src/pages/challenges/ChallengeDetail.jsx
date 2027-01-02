@@ -35,6 +35,8 @@ export default function ChallengeDetail() {
   const [attemptBlockModalOpen, setAttemptBlockModalOpen] = useState(false);
   const [myStats, setMyStats] = useState(null);
   const tourSteps = useTourSteps('challengeDetail');
+  // The URL may carry the slug; the submission API and the submit page need the numeric id.
+  const challengeId = challenge?.id;
 
   const policyBlocks = useMemo(
     () => !staffBypass && attemptPolicy && attemptPolicy.allowed === false,
@@ -83,7 +85,7 @@ export default function ChallengeDetail() {
       setAttemptBlockModalOpen(true);
       return;
     }
-    navigate(`/challenges/${id}/submit`);
+    navigate(`/challenges/${challengeId}/submit`);
   };
 
   useEffect(() => {
@@ -110,7 +112,7 @@ export default function ChallengeDetail() {
   }, [id]);
 
   useEffect(() => {
-    if (!id || !isAuthenticated || staffBypass) {
+    if (!challengeId || !isAuthenticated || staffBypass) {
       setAttemptPolicy(null);
       setPolicyLoading(false);
       return;
@@ -119,7 +121,7 @@ export default function ChallengeDetail() {
     setPolicyLoading(true);
     (async () => {
       try {
-        const p = await getChallengeAttemptStatus(id);
+        const p = await getChallengeAttemptStatus(challengeId);
         if (!cancelled) setAttemptPolicy(p);
       } catch {
         if (!cancelled) setAttemptPolicy({ allowed: true, attemptsUsedToday: 0, maxAttemptsPerDay: 3 });
@@ -130,11 +132,11 @@ export default function ChallengeDetail() {
     return () => {
       cancelled = true;
     };
-  }, [id, isAuthenticated, staffBypass]);
+  }, [challengeId, isAuthenticated, staffBypass]);
 
   // My history for this challenge: best score + whether I've ever completed it.
   useEffect(() => {
-    if (!id || !isAuthenticated) {
+    if (!challengeId || !isAuthenticated) {
       setMyStats(null);
       return;
     }
@@ -143,7 +145,7 @@ export default function ChallengeDetail() {
       try {
         const subs = await getMySubmissions();
         const mine = (Array.isArray(subs) ? subs : []).filter(
-          (s) => Number(s.challengeId) === Number(id),
+          (s) => Number(s.challengeId) === Number(challengeId),
         );
         const completed = mine.filter((s) => s.status === 'COMPLETED');
         const best = completed.length
@@ -159,7 +161,7 @@ export default function ChallengeDetail() {
     return () => {
       cancelled = true;
     };
-  }, [id, isAuthenticated]);
+  }, [challengeId, isAuthenticated]);
 
   const diff = challenge?.difficulty?.toLowerCase() || 'easy';
   const diffBadgeClass = {
